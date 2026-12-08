@@ -1,0 +1,20 @@
+# Secrets: NEVER commit your real API key
+.env
+
+# Python virtual environment
+.venv/
+
+# Chroma vector database (rebuilt from data/runbooks)
+chroma_db/
+
+# Python cache / tooling
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# macOS
+.DS_Store
+
+# Big raw downloads (keep only the cleaned subsets you actually use)
+data/raw/
