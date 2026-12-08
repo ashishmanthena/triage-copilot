@@ -1,0 +1,640 @@
+[
+  {
+    "id": "PUB-001",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4629,
+    "subject": "Reported Issue with Website Analytics Dashboard",
+    "body": "Hello Customer Support, I am contacting you to report an issue with the website analytics dashboard. It has suddenly stopped loading, and I believe it may be an API connection issue. I have tried restarting the dashboard and verifying the API credentials, but the problem remains. I would be very grateful if you could look into this and provide a solution as soon as possible. Please inform me if you require any further information from me to address this issue. I look forward to your response. Thank you for your attention and help.",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Bug",
+      "Outage",
+      "Resolution",
+      "Documentation",
+      "Login",
+      "Network"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-002",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4333,
+    "subject": "Problem with Project Synchronization Not Working",
+    "body": "Hello Customer Support, I am contacting you to address an issue I am experiencing with project synchronization, which has failed without any apparent reason. It is possible that the issue stems from a problem with the database connection. Despite restarting the server and verifying the login details, the problem still exists. I would be grateful if you could examine this issue and offer a resolution at your earliest convenience. Please inform me if you require any further information. I am ready to supply any necessary details to help resolve this issue. Thank you for your time and support. I await your prompt response. Best regards, [Your Name]",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Bug",
+      "Database",
+      "Resolution",
+      "Customer",
+      "Login",
+      "Support",
+      "Maintenance"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-003",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 6286,
+    "subject": "Alert: Potential Data Breach in Hospital System Identified",
+    "body": "A data breach has been identified in the hospital's system. Possible causes include weak passwords or outdated software. Despite attempts to restart the modem and check camera settings, the issue remains unresolved. Immediate technical support is required.",
+    "queue": "Technical Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Security",
+      "Breach",
+      "Technical",
+      "Outage",
+      "Incident",
+      "Resolution",
+      "Maintenance",
+      "Notification"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-004",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 12659,
+    "subject": "Trouble with Login",
+    "body": "I am having a login problem that occurred suddenly. Despite clearing my browser cache and restarting, the issue hasn't resolved. I believe an outdated browser cache might be the reason. Could you please assist me in fixing this?",
+    "queue": "Product Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Login",
+      "Technical",
+      "Resolution",
+      "Follow-Up"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-005",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4755,
+    "subject": "Trouble with JIRA Integration",
+    "body": "Unexpected failure in the JIRA Software integration has been reported. It could be caused by an incompatible Elasticsearch version. Despite restarting the Node.js server and verifying the API credentials, the issue still exists.",
+    "queue": "Technical Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Technical",
+      "Integration",
+      "Bug",
+      "Elasticsearch",
+      "JIRA",
+      "Software",
+      "Resolution",
+      "Documentation"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-006",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4484,
+    "subject": "Problems with Concurrent Tool Integrations",
+    "body": "There were simultaneous failures with multiple tool integrations. This might be due to an API overload or synchronization problem. The system was restarted, reconnected, and user permissions were checked.",
+    "queue": "Product Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Integration",
+      "API",
+      "Synchronization",
+      "Permission"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-007",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 180,
+    "subject": "Healthcare Access Concern",
+    "body": "I am encountering an undesired medical data access denial scenario. My login credentials have suddenly stopped working, which might be related to a change in password policies. Despite restarting my device, verifying my credentials, and referring to the user manual, the problem remains unresolved.",
+    "queue": "IT Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Login",
+      "Security",
+      "Account",
+      "Documentation",
+      "Guidance",
+      "Disruption",
+      "Follow-Up"
+    ],
+    "category_guess": "access"
+  },
+  {
+    "id": "PUB-008",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 11072,
+    "subject": "Urgent: Issue with Data Encryption System",
+    "body": "Dear Customer Support, I am reaching out to discuss an unexpected problem with our data encryption system. The issue began abruptly, and we have not been able to pinpoint the exact cause. We believe it could be a result of a software issue or an update gone wrong. Despite our attempts to troubleshoot, such as restarting the systems and applying updates, we have not been able to resolve it. This data encryption problem has severely impacted our operations, and we need a solution at the earliest. Could you please investigate this matter urgently and provide us with a solution or at least an explanation of the issue? If you require any further information from me, please let me know. I am prepared to discuss this in more detail and provide any necessary details. I appreciate your quick response and look forward to your prompt resolution. Sincerely, [Your Name]",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Security",
+      "Incident",
+      "Resolution",
+      "Documentation",
+      "Feedback"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-009",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 16060,
+    "subject": "System Downtime Impacting Various Products Today",
+    "body": "We encountered a system outage that affected multiple products. This might have happened due to server overload during peak usage. So far, we have restarted the servers and cleared temporary caches, but unfortunately, it hasn't resolved the issue yet. We are still investigating and will provide an update soon.",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Outage",
+      "Disruption",
+      "Performance",
+      "Maintenance",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-010",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 11548,
+    "subject": "Technical Glitches Resulting from System Overload",
+    "body": "We have witnessed multiple instances of software crashes happening concurrently. It seems that the system resources might be too strained. Efforts to rectify the situation, including system restarts and software updates, have been made but the problem remains unresolved. I require your support to address this concern.",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Crash",
+      "Software",
+      "Resolution",
+      "Support",
+      "Feedback",
+      "Incident"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-011",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 10406,
+    "subject": "Problems with Microsoft Surface Pro 8",
+    "body": "Facing difficulties while writing reports on my Microsoft Surface Pro 8. The device is not running QuickBooks Excel 2021 smoothly. I have already tried restarting the device and reinstalling the software, but the issue still persists. I suspect there might be software conflicts or insufficient system resources. I would greatly appreciate your help in resolving this issue as soon as possible. Please let me know the steps I should take next to troubleshoot and resolve the problem. I am available to provide any necessary information needed.",
+    "queue": "IT Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Bug",
+      "Hardware",
+      "Performance",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-012",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 971,
+    "subject": "ClickUp Application Crashes During Peak Times",
+    "body": "Users encounter unexpected crashes of the ClickUp application during peak hours due to server overload and unresolved integrations. Steps taken to address these issues include clearing the cache and updating the app.",
+    "queue": "Product Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Bug",
+      "Crash",
+      "Performance",
+      "Outage",
+      "Network",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-013",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4745,
+    "subject": "Issue with Data Analytics Platform",
+    "body": "I would like to report a problem with the data analytics platform that abruptly stopped working. It could be caused by a lack of storage space or conflicting software. I have restarted UniFi and reviewed the RAID-Controller logs, but the issue still exists. I would be grateful if you could examine this and offer a solution promptly. Please inform me if you require additional details to resolve this issue. The platform is essential for our operations, and any interruptions affect our productivity. Thank you for your time and help.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Bug",
+      "Performance",
+      "Crash",
+      "Resolution",
+      "Documentation"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-014",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 18911,
+    "subject": "Support Request: Issue with SaaS Platform Post Cassandra 4.0 Update",
+    "body": "I am reaching out to report a problem with the SaaS platform I use. After an update to Cassandra 4.0, the system crashed and I lost some project data. Despite restarting the platform, reviewing logs, and reconfiguring Zapier, the issue still exists. I would greatly appreciate any help you can provide in addressing this situation and recovering my lost data. Please specify the next steps needed to resolve this matter.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Crash",
+      "Issue",
+      "DataLoss",
+      "Resolution",
+      "Guidance",
+      "Documentation",
+      "Bug"
+    ],
+    "category_guess": "application"
+  },
+  {
+    "id": "PUB-015",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 9640,
+    "subject": "Issue Reported with Smart-Tracker",
+    "body": "Noted a sudden failure in the Smart-Tracker feature, affecting multiple products. The root cause is unclear but may be related to a recent software update or database inconsistency. The team has attempted to resolve the issue by restarting services and rolling back recent changes, but the problem continues to persist. We would appreciate any assistance or guidance to help us resolve this issue as soon as possible. Please let us know if there is any additional information needed.",
+    "queue": "Product Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Bug",
+      "Performance",
+      "Outage",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-016",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 3498,
+    "subject": "Support Needed for System Outage",
+    "body": "Customer Support, we are currently experiencing a system outage that is impacting our project management tools. The issue might be related to the recent MongoDB 4.4 updates. Our team has tried restarting the services and clearing the cache, but the problem still persists. We are concerned that this outage could be affecting our productivity and deadlines. Could you please assist us in resolving this issue as soon as possible? We would greatly appreciate any guidance or support you can provide to help us get our systems back up and running.",
+    "queue": "IT Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Outage",
+      "Disruption",
+      "Performance",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-017",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 1023,
+    "subject": "Assistance with Project Load Delays",
+    "body": "Customers are experiencing delays in project load times during peak usage hours, which might be due to increased server demand. Despite clearing caches and optimizing existing database queries, the issue continues, causing significant disruptions to the workflow. We request urgent assistance to resolve this matter and provide a suitable solution to prevent future occurrences.",
+    "queue": "Product Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Performance",
+      "Disruption",
+      "Recovery",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-018",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 9975,
+    "subject": "Query on Email Support",
+    "body": "Concerning Customer Support, there has been an unexpected service outage impacting several products, including Outlook Redis 6.2. This may have arisen from server overload during a peak usage period. After attempting a restart, the affected services are being monitored, but the traffic issue continues. Our team is currently investigating the cause and working on a solution. Please let us know if there are additional steps you have taken to resolve the issue.",
+    "queue": "Service Outages and Maintenance",
+    "dataset_priority": "low",
+    "tags": [
+      "Outage",
+      "Disruption",
+      "Performance",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-019",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 9704,
+    "subject": "Technical Problem with SaaS Service and Data Loss",
+    "body": "Our SaaS service crashed, leading to a loss of project data. This could be related to a conflict with the recent UniFi update or a problem with the HDMI cable. Despite trying to restart devices, check network connections, and clear the browser cache, the issue remains unresolved. I would greatly appreciate any help in addressing this problem and recovering the lost data. Could you advise on the next steps to be taken?",
+    "queue": "IT Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Bug",
+      "DataLoss",
+      "Network",
+      "Hardware",
+      "Resolution",
+      "Documentation"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-020",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 4391,
+    "subject": "Reported Problem with Data Analytics Dashboard",
+    "body": "Hello Customer Support, <br>I am contacting you to report a problem with our data analytics dashboard. The dashboard is not loading, and we think it could be because of an incompatible MySQL update. We've already tried restarting the server and verifying dependencies, but the issue still exists. <br>We would greatly appreciate it if you could look into this and give us a solution at your earliest convenience. <br>Thank you very much for your help. <br>Sincerely, <br>[Your Name]",
+    "queue": "Product Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Product",
+      "Bug",
+      "Documentation",
+      "Resolution",
+      "Feedback"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-021",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 2503,
+    "subject": "Problem with Access to Medical Information",
+    "body": "To Customer Support: I am contacting you to address an issue with my access to medical records, which has been affected by a technical malfunction. Following incompatible hardware upgrades, the system experienced a crash. I have attempted to resolve it by restarting the KVM-Switch and reviewing the latest updates in the GitHub repository, but the problem remains unresolved. Kindly examine this issue and supply a resolution at your earliest convenience.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Customer",
+      "Crash",
+      "Hardware",
+      "Outage",
+      "Resolution"
+    ],
+    "category_guess": "database"
+  },
+  {
+    "id": "PUB-022",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 1092,
+    "subject": "Network Problem",
+    "body": "Important medical information is no longer available because of network problems. There might be a conflict with recent software updates on the Netgear Nighthawk Mesh system settings. I have already restarted the routers and checked the configuration settings.",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Network",
+      "Performance",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-023",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 18553,
+    "subject": "Support Inquiry for Network Access",
+    "body": "I am encountering difficulties in accessing medical data owing to a network disruption. Despite efforts to reset the router, perform virus scans, and review firewall configurations, the issue remains unresolved. I believe there might be a configuration mistake or a potential malware intrusion. Could you offer assistance in addressing this concern?",
+    "queue": "Service Outages and Maintenance",
+    "dataset_priority": "high",
+    "tags": [
+      "Network",
+      "Outage",
+      "Bug",
+      "Security",
+      "Crash",
+      "Resolution",
+      "Assistance",
+      "Documentation"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-024",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 2346,
+    "subject": "Delay in Project Updates",
+    "body": "Customer Support, encountering issues with delayed project updates in the report. The problem may be due to network latency or server overload. Despite efforts to clear the cache and refresh the browser, the issue still persists. Kindly look into this matter and provide a solution at the earliest. Please inform if additional information is needed to resolve the issue. Looking forward to your prompt response. Thank you for your assistance.",
+    "queue": "Technical Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Network",
+      "Performance",
+      "Disruption",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-025",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 15424,
+    "subject": "Recurrent Network Connection Interruptions",
+    "body": "Below is a succinct issue summary: Problem: Frequent connection drops. Possible cause: Network congestion. Actions Taken: Restarted router with no success. Despite resetting my router, the problem remains unresolved. I would be grateful for any help in resolving this. Kindly inform me if there is any additional data required from you to diagnose the issue.",
+    "queue": "Technical Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Network",
+      "Outage",
+      "Technical",
+      "Resolution",
+      "Feedback",
+      "Documentation",
+      "Investigation"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-026",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 11640,
+    "subject": "Support Request for Screen Recording Upload Issues",
+    "body": "I am encountering difficulties with my screen recordings not uploading to our project management platform. Despite my attempts to resolve the issue by restarting my system, checking my network connection, and updating CCleaner, the problem continues to persist. I believe the issue might be due to incompatible dependencies or outdated software versions. I would greatly appreciate your assistance and guidance to address this. Please inform me if there are additional steps I should take or if you need more details from me to investigate. I look forward to your response and resolution of this issue.",
+    "queue": "IT Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Bug",
+      "Software",
+      "Guidance",
+      "Documentation",
+      "Resolution",
+      "Crash",
+      "Network"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-027",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 9610,
+    "subject": "Support for Audio Latency",
+    "body": "I am encountering audio latency problems with devices such as the ASUS Xonar AE, MacBook Air, during project meetings. Despite updating drivers, restarting the devices, and testing audio settings, the issue still persists. The problem might be due to software conflicts or outdated drivers. I have attempted various troubleshooting steps, but the issue remains unresolved. I would greatly appreciate your assistance in resolving this issue, as it is affecting my work.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Bug",
+      "Performance",
+      "Tech Support"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-028",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 17410,
+    "subject": "Issue with System during Operations",
+    "body": "There was a system disruption that impacted several software and hardware products, as well as data analytics operations. This could be due to software incompatibilities or network issues. Users have tried restarting their devices and reinstalling affected applications, but these efforts were unsuccessful. The disruption has caused significant delays and has impacted productivity. We kindly request your assistance in resolving this matter as soon as possible. Please provide guidance on the next steps and if it would be convenient, schedule a meeting to discuss further. We appreciate your help.",
+    "queue": "Product Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Disruption",
+      "Network",
+      "Performance",
+      "Hardware",
+      "Software",
+      "IT",
+      "Tech Support"
+    ],
+    "category_guess": "network"
+  },
+  {
+    "id": "PUB-029",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 2041,
+    "subject": "Failure in Medical Data Encryption",
+    "body": "I'm encountering difficulties with the medical data encryption process. It suddenly stopped working, and I believe it could be because of compatibility issues with Redis 6.2. I've already restarted my NZXT Kraken Z63 and reviewed my iOS 15 settings, but the problem still isn't resolved. I'd appreciate your help in addressing this issue quickly.",
+    "queue": "IT Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Security",
+      "Bug",
+      "Documentation",
+      "Guidance"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-030",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 19055,
+    "subject": "Project Information Disappeared Today Unexpectedly",
+    "body": "Project information vanished without warning. It might be related to the new Redis 6.2 version integration. Even after restarting the servers and reviewing the logs, the problem hasn't been fixed. Immediate help is required to address this issue.",
+    "queue": "Product Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Bug",
+      "Outage",
+      "Resolution",
+      "Documentation",
+      "Network",
+      "Crash",
+      "Maintenance"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-031",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 251,
+    "subject": "Problem with the Home Page of the Website",
+    "body": "The home page of the website has started to malfunction unexpectedly. It might be due to a plugin that is out of date or a coding mistake. I have restarted the server and reviewed the logs, but the problem still exists. I would really appreciate your help to fix this.",
+    "queue": "Technical Support",
+    "dataset_priority": "high",
+    "tags": [
+      "Technical",
+      "Website",
+      "Bug",
+      "Maintenance",
+      "Resolution",
+      "Documentation"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-032",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 54,
+    "subject": "Support Required",
+    "body": "Dear Customer Support, I am writing to report an issue with the data visualization dashboard. The dashboard is not loading, and I suspect it might be due to an outdated browser version. I have already tried restarting my browser and clearing the cache, but the problem still persists. I would greatly appreciate your assistance in resolving this matter. Please let me know if there are any additional steps I can take or if you require more information from me. I am available to provide further details if needed. Thank you for your time and support. I look forward to hearing from you soon. Sincerely, [Your Name]",
+    "queue": "Technical Support",
+    "dataset_priority": "low",
+    "tags": [
+      "Technical",
+      "Customer",
+      "Outage",
+      "Bug",
+      "Browser",
+      "Resolution"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-033",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 13813,
+    "subject": "Elasticsearch Indexing Stopped Unexpectedly This Morning",
+    "body": "Respected Customer Support, I am contacting you to report a problem with Elasticsearch indexing. It stopped working all of a sudden and I believe it might be due to an overload from data ingestion. I have restarted Elasticsearch and reviewed the data feeds, yet the problem still persists. I would greatly appreciate if you could investigate this issue and offer a solution at your earliest convenience. Please notify me if you require any further details from me. Thank you for your attention and help. I am looking forward to your response soon.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Outage",
+      "Bug",
+      "Elasticsearch",
+      "DataIngestion",
+      "Resolution",
+      "Documentation",
+      "LogAnalysis"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-034",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 13442,
+    "subject": "Data analytics platform experiencing significant slowdown",
+    "body": "We have noticed a notable decrease in the performance of the data analytics platform. It could be due to inadequate server resources. Despite restarting the servers and reviewing the configurations, the problem continues to persist.",
+    "queue": "Technical Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Performance",
+      "Bug",
+      "Resolution",
+      "Feedback"
+    ],
+    "category_guess": "other"
+  },
+  {
+    "id": "PUB-035",
+    "source": "Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0)",
+    "source_row": 8196,
+    "subject": "Sync Concern",
+    "body": "Hello Customer Support, I am contacting you to report a problem with project timelines failing to sync across tools. This issue has appeared recently and I suspect it might be related to conflicting integrations or outdated plugins. Despite restarting Waves and reviewing Adobe settings, the problem remains unresolved. I would be very grateful if you could investigate this issue and offer a solution as quickly as possible. Please inform me if any additional information is required from me to address this. I am available to provide more details or clarify any points as needed. Thank you for your time and assistance. I await your response. Best regards, [Your Name]",
+    "queue": "Product Support",
+    "dataset_priority": "medium",
+    "tags": [
+      "Technical",
+      "Sync",
+      "Integration",
+      "Plugin",
+      "Resolution",
+      "Investigation",
+      "Documentation"
+    ],
+    "category_guess": "other"
+  }
+]

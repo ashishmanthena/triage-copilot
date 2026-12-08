@@ -33,6 +33,14 @@ python scripts/day1_test.py # should print JSON triage and "PASS"
 | `notebooks/` | Exploration |
 | `scripts/` | Small one-off scripts (e.g. the Day 1 smoke test) |
 
+## Data sources
+
+- **Tickets** (`data/tickets/public_tickets.json`, 35 incidents): adapted from
+  ["Customer Support Tickets"](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets)
+  by Tobias Bueck (Softoft), **CC BY-NC 4.0**. Synthetic (generated) tickets; used
+  here for non-commercial research only. Selected with `scripts/day2_pick_tickets.py`.
+
 ## Status
 
 - [x] Week 1 Day 1: setup + first JSON triage call
+- [x] Week 1 Day 2: 35 varied public incident tickets selected
