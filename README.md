@@ -41,10 +41,20 @@ streamlit run app/label_tool.py    # label the golden set (saves to DB + data/go
 docker compose down                # stop it (data is kept)
 ```
 
+### Triage
+
+```bash
+python -m src.triage OWN-004 --model nvidia/nemotron-3.5-super-vl:free   # one incident
+python -m src.triage --batch --model nvidia/nemotron-3.5-super-vl:free   # fixed 10-incident sample
+```
+
+Prompts are versioned files in `prompts/<version>/`. Every answer, valid or not, is saved to
+`triage_runs` with its model, prompt version, tokens, cost and latency.
+
 ### Tests
 
 ```bash
-python -m pytest                   # 22 tests, ~10 s
+python -m pytest                   # 31 tests, ~10 s
 ```
 
 `tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
@@ -111,6 +121,9 @@ Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
       top 3 for 23/25 (15/15 own tickets, 8/10 public tickets)
 - [x] Week 2 Day 10: pytest suite (22 tests: data integrity, golden set, schema rules,
       retrieval sanity); golden labels loadable from git (`scripts/load_golden.py`)
+- [x] Week 3 Day 11: triage prompt v1 (severity + category, `prompts/v1/`), `src/triage.py`.
+      First sample of 10 with Nemotron (free): 10/10 valid JSON, category 9/10, severity
+      6/10 (3 of the 4 misses are one level off), ~11 s per incident
 
 ## How retrieval works
 
