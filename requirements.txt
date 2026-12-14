@@ -2,9 +2,12 @@
 openai>=1.40
 python-dotenv>=1.0
 
-# --- RAG (Week 2) ---
+# --- Database: Postgres + pgvector (runs in Docker, see docker-compose.yml) ---
+psycopg[binary]>=3.2
+pgvector>=0.3
+
+# --- RAG embeddings (stored in pgvector) ---
 sentence-transformers>=3.0
-chromadb>=0.5
 
 # --- Data + evaluation (Week 1 & 3) ---
 pandas>=2.2

@@ -21,10 +21,22 @@ cp .env.example .env        # then paste your OpenRouter key into .env
 python scripts/day1_test.py # should print JSON triage and "PASS"
 ```
 
+### Database (Docker)
+
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
+
+```bash
+docker compose up -d               # start Postgres 17 + pgvector
+docker compose ps                  # wait for "(healthy)"
+python scripts/day3_db_check.py    # should print "PASS"
+docker compose down                # stop it (data is kept)
+```
+
 ## Project layout
 
 | Folder | What's in it |
 |---|---|
+| `docker-compose.yml`, `db/` | Postgres + pgvector database (Docker) and its setup SQL |
 | `data/tickets`, `data/logs`, `data/runbooks` | Public + synthetic incidents, log snippets and fix guides |
 | `src/` | Copilot code; `src/llm.py` holds the single `chat()` helper for all model calls |
 | `eval/` | `evaluate.py` (scoring) and `promote.py` (promotion gate) |
@@ -44,3 +56,4 @@ python scripts/day1_test.py # should print JSON triage and "PASS"
 
 - [x] Week 1 Day 1: setup + first JSON triage call
 - [x] Week 1 Day 2: 35 varied public incident tickets selected
+- [x] Week 1 Day 3: Postgres + pgvector running in Docker, reachable from Python

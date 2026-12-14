@@ -1,0 +1,31 @@
+# docker-compose.yml - the services this project runs in Docker.
+#
+# Day 3: just the database. Later days add the API and the Streamlit UI here.
+#
+#   docker compose up -d      start it in the background
+#   docker compose ps         check it is "healthy"
+#   docker compose down       stop it (your data is kept in the "pgdata" volume)
+
+services:
+  db:
+    # Official Postgres 17 image with the pgvector extension already installed.
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-triage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-triage-dev-only}
+      POSTGRES_DB: ${POSTGRES_DB:-triage}
+    ports:
+      # 127.0.0.1 = only your own Mac can connect, not other machines on the wifi.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data          # keeps data between restarts
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # runs once, on first start
+    healthcheck:
+      # "healthy" = Postgres is accepting connections.
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
