@@ -54,6 +54,12 @@ docker compose down                # stop it (data is kept)
   ["Customer Support Tickets"](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets)
   by Tobias Bueck (Softoft), **CC BY-NC 4.0**. Synthetic (generated) tickets; used
   here for non-commercial research only. Selected with `scripts/day2_pick_tickets.py`.
+- **Own tickets** (`data/tickets/own_tickets.json`, 15 incidents) and their logs
+  (`data/logs/own_logs.json`, written in `scripts/make_own_logs.py`): synthetic
+  incidents covering DNS, VPN, TLS, database, disk, memory, deploy, Nginx, access and
+  backup failures. Drafted with AI assistance and reviewed by the author. Each ticket
+  describes only the symptom; the root cause can be found only in its log. All
+  hostnames and IPs are made up (`example.com`, private and documentation ranges).
 - **Logs** (`data/logs/loghub_snippets.json`, 22 snippets of 15 lines): cut from the
   2k-line samples of [Loghub](https://github.com/logpai/loghub) (OpenSSH, Linux, Apache,
   HDFS, OpenStack, Proxifier, Zookeeper), which is free for research and academic work.
@@ -73,6 +79,7 @@ docker compose down                # stop it (data is kept)
 - [x] Week 1 Day 3: Postgres + pgvector running in Docker, reachable from Python
 - [x] Week 1 Day 4: 8-table schema (`db/schema.sql`); 35 tickets loaded into Postgres
 - [x] Week 1 Day 5: 22 Loghub log snippets; 15 attached to tickets in the `logs` table
+- [x] Week 2 Day 6: 15 own tickets with synthetic logs; 50 incidents, 30 with logs
 
 ## Database tables
 

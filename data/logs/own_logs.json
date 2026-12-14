@@ -1,0 +1,137 @@
+[
+  {
+    "id": "LOG-OWN-001",
+    "incident_id": "OWN-001",
+    "system": "CoreDNS",
+    "scenario": "dns_servfail_after_change",
+    "category_hint": "network",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-02T09:08:51Z [INFO] plugin/reload: Running configuration SHA512 = 4f1a...e09c\n2026-12-02T09:08:51Z [INFO] Reloading complete\n2026-12-02T09:10:02Z [ERROR] plugin/errors: 2 inventory-api.internal.example.com. A: plugin/forward: no healthy upstreams\n2026-12-02T09:10:02Z [INFO] 10.20.4.17:51344 - 2231 \"A IN inventory-api.internal.example.com. udp 52 false 512\" SERVFAIL qr,rd 52 4.002s\n2026-12-02T09:10:03Z [ERROR] plugin/errors: 2 orders-db.internal.example.com. A: plugin/forward: no healthy upstreams\n2026-12-02T09:10:03Z [INFO] 10.20.4.22:40112 - 881 \"A IN orders-db.internal.example.com. udp 47 false 512\" SERVFAIL qr,rd 47 4.001s\n2026-12-02T09:10:04Z [WARNING] plugin/health: forward upstream 10.20.0.53:53 unreachable: dial udp 10.20.0.53:53: i/o timeout\n2026-12-02T09:10:04Z [WARNING] plugin/health: forward upstream 10.20.0.54:53 unreachable: dial udp 10.20.0.54:53: i/o timeout\n2026-12-02T09:10:05Z [INFO] 10.20.4.31:60021 - 1290 \"A IN www.example.com. udp 33 false 512\" NOERROR qr,rd,ra 64 0.012s\n2026-12-02T09:10:07Z [ERROR] plugin/errors: 2 admin.internal.example.com. A: plugin/forward: no healthy upstreams\n2026-12-02T09:10:07Z [INFO] 10.20.4.40:33811 - 455 \"A IN admin.internal.example.com. udp 44 false 512\" SERVFAIL qr,rd 44 4.003s\n2026-12-02T09:10:09Z [INFO] app inventory-web: Error: getaddrinfo EAI_AGAIN inventory-api.internal.example.com"
+  },
+  {
+    "id": "LOG-OWN-002",
+    "incident_id": "OWN-002",
+    "system": "strongSwan (VPN gateway)",
+    "scenario": "vpn_ike_peer_unreachable",
+    "category_hint": "network",
+    "source": "synthetic (written for this project)",
+    "content": "Dec 03 13:58:12 vpn-gw-01 charon: 09[IKE] sending DPD request\nDec 03 13:58:12 vpn-gw-01 charon: 09[NET] sending packet: from 203.0.113.10[4500] to 198.51.100.77[4500] (96 bytes)\nDec 03 13:58:22 vpn-gw-01 charon: 11[IKE] retransmit 1 of request with message ID 412\nDec 03 13:58:39 vpn-gw-01 charon: 06[IKE] retransmit 2 of request with message ID 412\nDec 03 13:59:09 vpn-gw-01 charon: 14[IKE] giving up after 5 retransmits\nDec 03 13:59:09 vpn-gw-01 charon: 14[IKE] peer not responding, deleting IKE_SA remote-users[118]\nDec 03 13:59:10 vpn-gw-01 kernel: [881220.114] eth1: Link is Down\nDec 03 14:00:01 vpn-gw-01 charon: 05[NET] error writing to socket: Network is unreachable\nDec 03 14:00:01 vpn-gw-01 charon: 05[IKE] unable to initiate IKE_SA: no route to 198.51.100.1\nDec 03 14:00:14 vpn-gw-01 kernel: [881284.552] eth1: Link is Down\nDec 03 14:01:30 vpn-gw-01 charon: 08[IKE] 0 IKE_SAs established, 37 half-open\nDec 03 14:02:02 vpn-gw-01 charon: 05[NET] error writing to socket: Network is unreachable"
+  },
+  {
+    "id": "LOG-OWN-003",
+    "incident_id": "OWN-003",
+    "system": "Nginx",
+    "scenario": "tls_certificate_expired",
+    "category_hint": "network",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-04 00:00:03 [notice] 1182#1182: signal process started\n2026-12-04 00:00:05 [info] 1190#1190: *4412 SSL_do_handshake() failed (SSL: error:0A000415:SSL routines::sslv3 alert certificate expired) while SSL handshaking, client: 10.30.1.5, server: 0.0.0.0:443\n2026-12-04 00:01:12 [info] 1190#1190: *4420 SSL_do_handshake() failed (SSL: error:0A000415:SSL routines::sslv3 alert certificate expired) while SSL handshaking, client: 10.30.1.9, server: 0.0.0.0:443\n2026-12-04 00:02:40 [info] 1191#1191: *4431 client closed connection while SSL handshaking, client: 10.30.1.12, server: 0.0.0.0:443\n2026-12-04 06:12:00 [warn] certbot-renew: renewal of shop.example.com skipped: 'Timeout during connect (likely firewall problem)' on HTTP-01 challenge\n2026-12-04 06:12:00 [warn] certbot-renew: 0 renewed, 1 failed\n2026-12-04 08:15:21 [info] check-cert: shop.example.com notAfter=Dec  3 23:59:59 2026 GMT (EXPIRED 8h15m ago)\n2026-12-04 08:15:44 [info] 1190#1190: *9921 SSL_do_handshake() failed (SSL: error:0A000415:SSL routines::sslv3 alert certificate expired) while SSL handshaking, client: 10.30.1.44, server: 0.0.0.0:443\n2026-12-04 08:16:02 [info] mobile-api: TLS error from client app: x509: certificate has expired or is not yet valid"
+  },
+  {
+    "id": "LOG-OWN-004",
+    "incident_id": "OWN-004",
+    "system": "PostgreSQL + app",
+    "scenario": "db_too_many_connections",
+    "category_hint": "database",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-05 18:04:51 UTC [app] INFO  checkout: POST /api/checkout 200 182ms\n2026-12-05 18:05:03 UTC [postgres] LOG:  connection received: host=10.40.2.11 port=50122\n2026-12-05 18:05:03 UTC [postgres] FATAL:  sorry, too many clients already\n2026-12-05 18:05:03 UTC [app] ERROR checkout: psycopg.OperationalError: connection failed: FATAL:  sorry, too many clients already\n2026-12-05 18:05:03 UTC [app] ERROR checkout: POST /api/checkout 500 12ms\n2026-12-05 18:05:04 UTC [pgbouncer] WARNING C-0x55d2: shop/app@10.40.2.11:50130 pooler error: no more connections allowed (max_client_conn)\n2026-12-05 18:05:04 UTC [pgbouncer] LOG stats: 100 active server conns, pool size 100/100, 312 clients waiting\n2026-12-05 18:05:05 UTC [postgres] FATAL:  remaining connection slots are reserved for non-replication superuser connections\n2026-12-05 18:05:05 UTC [app] ERROR checkout: POST /api/checkout 500 9ms\n2026-12-05 18:05:06 UTC [app] INFO  catalog: GET /api/products 200 31ms (served from cache)\n2026-12-05 18:05:08 UTC [app] ERROR checkout: POST /api/checkout 500 11ms"
+  },
+  {
+    "id": "LOG-OWN-005",
+    "incident_id": "OWN-005",
+    "system": "PostgreSQL",
+    "scenario": "db_deadlock",
+    "category_hint": "database",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-06 11:42:10 UTC [3121] LOG:  duration: 12.3 ms  statement: UPDATE stock SET qty = qty - 1 WHERE product_id = 8812\n2026-12-06 11:42:11 UTC [3140] ERROR:  deadlock detected\n2026-12-06 11:42:11 UTC [3140] DETAIL:  Process 3140 waits for ShareLock on transaction 991204; blocked by process 3121.\n\tProcess 3121 waits for ShareLock on transaction 991206; blocked by process 3140.\n\tProcess 3140: UPDATE orders SET status = 'paid' WHERE id = 55120\n\tProcess 3121: UPDATE stock SET qty = qty - 1 WHERE product_id = 8812\n2026-12-06 11:42:11 UTC [3140] HINT:  See server log for query details.\n2026-12-06 11:42:11 UTC [3140] CONTEXT:  while updating tuple (40,12) in relation \"orders\"\n2026-12-06 11:42:11 UTC [app] ERROR orders: could not save order 55120: deadlock detected (retry 0/0)\n2026-12-06 11:42:30 UTC [3122] LOG:  duration: 9.8 ms  statement: UPDATE stock SET qty = 240 WHERE product_id = 8812\n2026-12-06 11:47:02 UTC [3155] ERROR:  deadlock detected\n2026-12-06 11:47:02 UTC [app] ERROR orders: could not save order 55163: deadlock detected (retry 0/0)"
+  },
+  {
+    "id": "LOG-OWN-006",
+    "incident_id": "OWN-006",
+    "system": "PostgreSQL",
+    "scenario": "db_slow_query_missing_index",
+    "category_hint": "database",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-07 10:02:14 UTC [4410] LOG:  duration: 41022.517 ms  statement: SELECT region, sum(total) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE lower(c.email) = lower($1) AND o.created_at >= $2 GROUP BY region\n2026-12-07 10:02:14 UTC [4410] LOG:  auto_explain: plan:\n\tHash Join  (cost=118220.11..402115.87 rows=1205 width=40) (actual time=31120.4..41018.9 rows=1180 loops=1)\n\t  ->  Seq Scan on customers c  (cost=0.00..92018.40 rows=6100 width=8) (actual time=0.03..29875.2 rows=1 loops=1)\n\t        Filter: (lower(email) = lower('a.k@example.com'))\n\t        Rows Removed by Filter: 1219844\n\t  ->  Seq Scan on orders o  (cost=0.00..288114.00 rows=410220 width=40)\n2026-12-07 10:02:15 UTC [app] WARN  reports: GET /reports/monthly-sales took 41.3s\n2026-12-07 10:03:40 UTC [4415] LOG:  duration: 40210.004 ms  statement: SELECT region, sum(total) FROM orders o JOIN customers c ...\n2026-12-07 10:03:41 UTC [app] ERROR reports: GET /reports/monthly-sales 504 upstream timed out after 40s\n2026-12-07 10:04:02 UTC [4420] LOG:  duration: 38.110 ms  statement: SELECT * FROM products WHERE id = $1"
+  },
+  {
+    "id": "LOG-OWN-007",
+    "incident_id": "OWN-007",
+    "system": "PostgreSQL replica",
+    "scenario": "db_replication_lag",
+    "category_hint": "database",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-08 03:00:00 UTC [primary] LOG:  maintenance: VACUUM FULL orders started\n2026-12-08 03:41:12 UTC [primary] LOG:  maintenance: VACUUM FULL orders finished (wal generated: 38 GB)\n2026-12-08 03:45:00 UTC [replica-1] LOG:  started streaming WAL from primary at 4A/1C000000 on timeline 1\n2026-12-08 06:00:00 UTC [monitor] WARN replica-1 replay_lag=00:41:10 (threshold 00:00:30)\n2026-12-08 08:00:00 UTC [monitor] WARN replica-1 replay_lag=01:12:44 (threshold 00:00:30)\n2026-12-08 08:00:01 UTC [replica-1] LOG:  recovery is replaying WAL slowly: disk write latency 180 ms (iowait 92%)\n2026-12-08 09:30:00 UTC [monitor] WARN replica-1 replay_lag=01:35:02 (threshold 00:00:30)\n2026-12-08 09:30:05 UTC [app] INFO  customer-site: read queries routed to replica-1 (read_replica=true)\n2026-12-08 09:30:07 UTC [app] INFO  admin-panel: queries routed to primary"
+  },
+  {
+    "id": "LOG-OWN-008",
+    "incident_id": "OWN-008",
+    "system": "Linux + app",
+    "scenario": "disk_full",
+    "category_hint": "application",
+    "source": "synthetic (written for this project)",
+    "content": "Dec 09 15:20:44 portal-01 portal[2210]: INFO upload started id=u-88120 size=2.4MB\nDec 09 15:20:45 portal-01 portal[2210]: ERROR upload u-88120 failed: [Errno 28] No space left on device: '/var/portal/uploads/tmp/u-88120.part'\nDec 09 15:21:02 portal-01 portal[2210]: ERROR upload u-88121 failed: [Errno 28] No space left on device: '/var/portal/uploads/tmp/u-88121.part'\nDec 09 15:21:30 portal-01 rsyslogd[611]: action 'action-0-builtin:omfile' suspended (module 'builtin:omfile'), retry 0. There should be messages before this one giving the reason for suspension.\nDec 09 15:22:00 portal-01 disk-check: /dev/sda1 mounted on / use=100% avail=0 (inodes 41%)\nDec 09 15:22:00 portal-01 disk-check: largest dirs: /var/log/portal 31G, /var/portal/uploads 6.1G\nDec 09 15:22:01 portal-01 disk-check: /var/log/portal/debug.log 30.7G (log rotation disabled since 2026-11-20)\nDec 09 15:22:15 portal-01 portal[2210]: INFO POST /requests 201 (no attachment)"
+  },
+  {
+    "id": "LOG-OWN-009",
+    "incident_id": "OWN-009",
+    "system": "Kubernetes + kernel",
+    "scenario": "worker_out_of_memory",
+    "category_hint": "application",
+    "source": "synthetic (written for this project)",
+    "content": "Dec 10 09:12:03 node-3 invoice-worker[1]: INFO rendering statement yearly-2026 for customer 44120 (pages=312)\nDec 10 09:12:41 node-3 kernel: [512331.022] Memory cgroup out of memory: Killed process 88213 (python) total-vm:2891220kB, anon-rss:1046320kB\nDec 10 09:12:41 node-3 kernel: [512331.023] oom_reaper: reaped process 88213 (python), now anon-rss:0kB\nDec 10 09:12:42 node-3 kubelet: invoice-worker-7d9f8 container \"worker\" terminated: reason=OOMKilled exitCode=137 (limit memory=1Gi)\nDec 10 09:12:44 node-3 kubelet: Back-off restarting failed container worker in pod invoice-worker-7d9f8\nDec 10 09:13:20 node-3 invoice-worker[1]: INFO worker started, queue depth=3012\nDec 10 09:13:22 node-3 invoice-worker[1]: INFO rendering statement yearly-2026 for customer 44120 (pages=312)\nDec 10 09:14:01 node-3 kernel: [512411.870] Memory cgroup out of memory: Killed process 88390 (python) total-vm:2890004kB, anon-rss:1046291kB\nDec 10 09:14:02 node-3 kubelet: invoice-worker-7d9f8 container \"worker\" terminated: reason=OOMKilled exitCode=137 (limit memory=1Gi)"
+  },
+  {
+    "id": "LOG-OWN-010",
+    "incident_id": "OWN-010",
+    "system": "Kubernetes",
+    "scenario": "crash_loop_missing_config",
+    "category_hint": "application",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-11T11:30:12Z kubelet: Pulling image \"registry.example.com/payment-service:2.4.0\"\n2026-12-11T11:30:20Z kubelet: Started container payment-service\n2026-12-11T11:30:22Z payment-service: Traceback (most recent call last):\n2026-12-11T11:30:22Z payment-service:   File \"/app/config.py\", line 14, in <module>\n2026-12-11T11:30:22Z payment-service:     PAYMENT_API_URL = os.environ[\"PAYMENT_API_URL\"]\n2026-12-11T11:30:22Z payment-service: KeyError: 'PAYMENT_API_URL'\n2026-12-11T11:30:23Z kubelet: Container payment-service exited with code 1\n2026-12-11T11:30:40Z kubelet: Back-off restarting failed container payment-service\n2026-12-11T11:33:05Z kubelet: payment-service-6c5b9 status=CrashLoopBackOff restarts=6\n2026-12-11T11:33:05Z deploy-bot: v2.4.0 changelog: \"renamed env PAYMENTS_GATEWAY_URL -> PAYMENT_API_URL\"\n2026-12-11T11:33:06Z readiness: payment-service 0/3 pods ready"
+  },
+  {
+    "id": "LOG-OWN-011",
+    "incident_id": "OWN-011",
+    "system": "Nginx",
+    "scenario": "nginx_502_upstream_down",
+    "category_hint": "application",
+    "source": "synthetic (written for this project)",
+    "content": "2026/12/12 10:14:58 [info] 2211#2211: *51220 client 198.51.100.20 GET /v1/orders HTTP/1.1 200\n2026/12/12 10:15:03 [error] 2211#2211: *51231 connect() failed (111: Connection refused) while connecting to upstream, client: 198.51.100.20, server: api.example.com, request: \"GET /v1/orders HTTP/1.1\", upstream: \"http://127.0.0.1:8080/v1/orders\"\n2026/12/12 10:15:03 [error] 2211#2211: *51232 connect() failed (111: Connection refused) while connecting to upstream, client: 198.51.100.31, server: api.example.com, request: \"POST /v1/orders HTTP/1.1\", upstream: \"http://127.0.0.1:8080/v1/orders\"\n2026/12/12 10:15:04 [info] 2212#2212: *51240 client 10.50.1.8 GET / HTTP/1.1 200 (server: www.example.com, static)\n2026/12/12 10:15:05 [error] 2211#2211: *51245 no live upstreams while connecting to upstream, client: 198.51.100.20, server: api.example.com, upstream: \"http://api_backend/v1/products\"\nDec 12 10:15:01 api-01 systemd[1]: api-gunicorn.service: Main process exited, code=killed, status=9/KILL\nDec 12 10:15:01 api-01 systemd[1]: api-gunicorn.service: Failed with result 'signal'.\nDec 12 10:15:01 api-01 systemd[1]: api-gunicorn.service: Start request repeated too quickly. Refusing to restart."
+  },
+  {
+    "id": "LOG-OWN-012",
+    "incident_id": "OWN-012",
+    "system": "Active Directory / SSO",
+    "scenario": "account_locked",
+    "category_hint": "access",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-12 17:55:10 dc-01 Security: EventID=4724 password reset for r.sharma by self-service portal\n2026-12-13 08:41:02 sso-01 auth: login failed user=r.sharma app=hr-portal reason=invalid_credentials src=10.60.3.21\n2026-12-13 08:41:40 sso-01 auth: login failed user=r.sharma app=hr-portal reason=invalid_credentials src=10.60.3.21\n2026-12-13 08:42:15 sso-01 auth: login failed user=r.sharma app=hr-portal reason=invalid_credentials src=10.60.3.21\n2026-12-13 08:43:01 sso-01 auth: login failed user=r.sharma app=outlook-mobile reason=invalid_credentials src=10.60.9.140 (cached old password)\n2026-12-13 08:43:01 sso-01 auth: login failed user=r.sharma app=outlook-mobile reason=invalid_credentials src=10.60.9.140 (cached old password)\n2026-12-13 08:43:01 dc-01 Security: EventID=4740 A user account was locked out. Account=r.sharma Caller=SSO-01 threshold=5 lockout_duration=30m\n2026-12-13 08:44:20 sso-01 auth: login failed user=r.sharma app=hr-portal reason=account_locked src=10.60.3.21"
+  },
+  {
+    "id": "LOG-OWN-013",
+    "incident_id": "OWN-013",
+    "system": "VPN / RADIUS",
+    "scenario": "password_expired",
+    "category_hint": "access",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-14 09:02:11 radius-01 radiusd: Auth: (812) Login incorrect (mschap: MS-CHAP2-Response is incorrect): [a.verma] (from client vpn-gw-01 port 0 cli 198.51.100.66)\n2026-12-14 09:02:11 radius-01 radiusd: (812) ldap: user a.verma: pwdLastSet=2026-09-14, maxPwdAge=90d -> password expired 2026-12-13\n2026-12-14 09:02:11 radius-01 radiusd: (812) mschap: ERROR: E=648 R=0 C=... V=3 M=Password expired\n2026-12-14 09:02:30 radius-01 radiusd: Auth: (815) Login OK: [p.nair] (from client vpn-gw-01 port 0 cli 198.51.100.81)\n2026-12-14 09:05:47 radius-01 radiusd: Auth: (830) Login incorrect: [a.verma] (from client vpn-gw-01 port 0 cli 198.51.100.66)\n2026-12-14 09:05:47 radius-01 radiusd: (830) mschap: ERROR: E=648 R=0 C=... V=3 M=Password expired\n2026-12-14 09:10:02 owa-01 auth: login ok user=a.verma app=webmail (session cookie from 2026-12-12)"
+  },
+  {
+    "id": "LOG-OWN-014",
+    "incident_id": "OWN-014",
+    "system": "Cloud storage audit",
+    "scenario": "permission_denied_bucket",
+    "category_hint": "access",
+    "source": "synthetic (written for this project)",
+    "content": "2026-12-12T16:22:10Z audit: principal=sec-admin action=iam:PutRolePolicy role=svc-analytics policy=least-privilege-v2 (removed: s3:ListBucket, s3:GetObject on example-exports)\n2026-12-15T01:00:03Z analytics-job[1]: INFO starting nightly-dashboards, reading s3://example-exports/daily/2026-12-14/\n2026-12-15T01:00:04Z analytics-job[1]: ERROR botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied\n2026-12-15T01:00:04Z audit: principal=svc-analytics action=s3:ListBucket resource=arn:aws:s3:::example-exports result=AccessDenied reason=\"no identity-based policy allows the s3:ListBucket action\"\n2026-12-15T01:00:04Z analytics-job[1]: ERROR job failed after 1 attempt, dashboards not refreshed\n2026-12-15T01:00:05Z audit: principal=svc-exporter action=s3:PutObject resource=arn:aws:s3:::example-exports/daily/2026-12-15/orders.csv result=Success"
+  },
+  {
+    "id": "LOG-OWN-015",
+    "incident_id": "OWN-015",
+    "system": "cron / backup script",
+    "scenario": "backup_silently_failing",
+    "category_hint": "other",
+    "source": "synthetic (written for this project)",
+    "content": "Dec 05 11:20:44 orders-db audit: ALTER ROLE backup PASSWORD '***' (credential rotation, ticket SEC-1182)\nDec 06 02:00:01 db-backup-01 CRON[7712]: (backup) CMD (/opt/backup/nightly.sh >> /var/log/backup.log 2>&1)\nDec 06 02:00:02 db-backup-01 nightly.sh: pg_dump: error: connection to server at \"orders-db.internal.example.com\" (10.40.1.5), port 5432 failed: FATAL:  password authentication failed for user \"backup\"\nDec 06 02:00:02 db-backup-01 nightly.sh: backup failed, exit status 1\nDec 06 02:00:02 db-backup-01 nightly.sh: notify: mail to dba-alerts@example.com failed: sendmail: command not found\nDec 06 02:00:02 db-backup-01 CRON[7712]: (backup) END (exit status 1)\nDec 14 02:00:01 db-backup-01 CRON[9101]: (backup) CMD (/opt/backup/nightly.sh >> /var/log/backup.log 2>&1)\nDec 14 02:00:02 db-backup-01 nightly.sh: pg_dump: error: connection to server at \"orders-db.internal.example.com\" (10.40.1.5), port 5432 failed: FATAL:  password authentication failed for user \"backup\"\nDec 14 02:00:02 db-backup-01 nightly.sh: notify: mail to dba-alerts@example.com failed: sendmail: command not found"
+  }
+]

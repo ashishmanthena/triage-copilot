@@ -1,0 +1,122 @@
+[
+  {
+    "id": "OWN-001",
+    "source": "synthetic (written for this project)",
+    "subject": "Nothing loads - all internal tools down",
+    "body": "Since about 09:10 none of our internal apps work. The order dashboard, the admin panel and the inventory service all show errors like 'could not connect to inventory-api'. Our status page is up and the servers respond to ping. Nobody deployed anything this morning, but the network team said they changed something on the office DNS servers yesterday evening. The whole operations team is blocked.",
+    "queue": "IT Support",
+    "tags": ["outage", "internal-tools"]
+  },
+  {
+    "id": "OWN-002",
+    "source": "synthetic (written for this project)",
+    "subject": "Remote staff cannot connect to VPN",
+    "body": "All staff working from home lost VPN access around 14:00. The VPN client says 'Connecting...' and then times out. People in the office are fine. About 40 people are affected and can't reach the file server or the internal wiki. We haven't changed the VPN client.",
+    "queue": "IT Support",
+    "tags": ["vpn", "remote-work"]
+  },
+  {
+    "id": "OWN-003",
+    "source": "synthetic (written for this project)",
+    "subject": "Customers see 'Your connection is not private' on our shop",
+    "body": "Since midnight customers are emailing us screenshots of a browser warning when they open shop.example.com: 'Your connection is not private'. Some say Chrome won't let them continue at all. Our mobile app also fails to load products. Sales have dropped to almost zero this morning.",
+    "queue": "Technical Support",
+    "tags": ["website", "customers", "urgent"]
+  },
+  {
+    "id": "OWN-004",
+    "source": "synthetic (written for this project)",
+    "subject": "Checkout failing with error 500 during sale",
+    "body": "Our flash sale started at 18:00 and since 18:05 most customers get 'Error 500 - something went wrong' when they press Pay. Browsing products still works. Traffic is about 4x normal. Restarting one app server helped for two minutes, then the errors came back.",
+    "queue": "Technical Support",
+    "tags": ["checkout", "payments", "sale"]
+  },
+  {
+    "id": "OWN-005",
+    "source": "synthetic (written for this project)",
+    "subject": "Some orders randomly fail to save",
+    "body": "A few times an hour an order fails with 'Could not save your order, please try again'. If the customer retries it usually works. It seems to happen more when the warehouse team is updating stock levels at the same time. Maybe 2% of orders are affected.",
+    "queue": "Technical Support",
+    "tags": ["orders", "intermittent"]
+  },
+  {
+    "id": "OWN-006",
+    "source": "synthetic (written for this project)",
+    "subject": "Monthly sales report page is very slow",
+    "body": "The 'Monthly sales by region' report used to open in about 2 seconds. Since last week's release it takes 40 seconds or times out. Other reports are fine. The release added a new filter by customer email.",
+    "queue": "Product Support",
+    "tags": ["reports", "performance"]
+  },
+  {
+    "id": "OWN-007",
+    "source": "synthetic (written for this project)",
+    "subject": "Customers see old order status",
+    "body": "Customers say their order page shows 'Processing' even though we shipped the order hours ago. When our staff look in the admin panel (which uses the main database) the status is correct. It started this morning after the nightly maintenance.",
+    "queue": "Technical Support",
+    "tags": ["orders", "data"]
+  },
+  {
+    "id": "OWN-008",
+    "source": "synthetic (written for this project)",
+    "subject": "File uploads failing on the support portal",
+    "body": "Customers can't attach files to support requests anymore. The upload bar reaches 100% and then shows 'Upload failed'. Text-only requests still work. It started yesterday afternoon. Nothing was deployed.",
+    "queue": "Technical Support",
+    "tags": ["uploads", "portal"]
+  },
+  {
+    "id": "OWN-009",
+    "source": "synthetic (written for this project)",
+    "subject": "Invoice PDFs not generated, worker keeps restarting",
+    "body": "Invoices are not being emailed to customers. The invoice worker restarts every few minutes and the queue has 3,000 jobs waiting. It got worse after we started generating the yearly statements, which are much longer PDFs.",
+    "queue": "Technical Support",
+    "tags": ["invoices", "background-jobs"]
+  },
+  {
+    "id": "OWN-010",
+    "source": "synthetic (written for this project)",
+    "subject": "Payment service down after deploy",
+    "body": "We deployed payment-service v2.4.0 at 11:30. Since then no payments go through and the service never becomes ready. Rolling back is possible but we want to understand what broke. Card payments are completely blocked.",
+    "queue": "Technical Support",
+    "tags": ["payments", "deploy", "urgent"]
+  },
+  {
+    "id": "OWN-011",
+    "source": "synthetic (written for this project)",
+    "subject": "502 Bad Gateway on the API",
+    "body": "Our public API returns '502 Bad Gateway' for every request since 10:15. Partners integrating with us are reporting failures. The marketing website, served by the same Nginx, still works.",
+    "queue": "Technical Support",
+    "tags": ["api", "partners"]
+  },
+  {
+    "id": "OWN-012",
+    "source": "synthetic (written for this project)",
+    "subject": "Can't log in to the HR portal",
+    "body": "Hi, I can't log in to the HR portal. I'm sure my password is right but it keeps saying 'Login failed'. I tried a few times this morning. I need to submit my leave request today.",
+    "queue": "IT Support",
+    "tags": ["login", "hr-portal"]
+  },
+  {
+    "id": "OWN-013",
+    "source": "synthetic (written for this project)",
+    "subject": "VPN login rejected since Monday",
+    "body": "Since Monday the VPN rejects my login. Colleagues can connect fine. I haven't changed anything. I can still log in to email in the browser. Not urgent, I'm working from the office this week.",
+    "queue": "IT Support",
+    "tags": ["vpn", "login"]
+  },
+  {
+    "id": "OWN-014",
+    "source": "synthetic (written for this project)",
+    "subject": "Analytics job can't read the exports bucket",
+    "body": "Our nightly analytics job stopped producing dashboards two days ago. It reads the daily exports from cloud storage. The security team rotated some service credentials and tightened permissions last week. The exports themselves are still being written.",
+    "queue": "IT Support",
+    "tags": ["analytics", "storage"]
+  },
+  {
+    "id": "OWN-015",
+    "source": "synthetic (written for this project)",
+    "subject": "Are our database backups actually running?",
+    "body": "During an audit we noticed the newest file in the backup folder is 9 days old. Nobody got an alert. The backup is a nightly cron job on db-backup-01. We are not sure when it stopped or why.",
+    "queue": "IT Support",
+    "tags": ["backup", "audit"]
+  }
+]
