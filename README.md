@@ -32,6 +32,7 @@ python scripts/day3_db_check.py    # should print "PASS"
 python -m src.db                   # create the tables (safe to repeat)
 python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
 python scripts/load_logs.py        # attach log snippets to tickets ("logs" table)
+python scripts/load_runbooks.py    # check + load data/runbooks/RB-*.md ("runbooks" table)
 streamlit run app/label_tool.py    # label the golden set (saves to DB + data/golden/golden.json)
 docker compose down                # stop it (data is kept)
 ```
@@ -72,6 +73,12 @@ docker compose down                # stop it (data is kept)
 
   > Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. *Loghub: A Large
   > Collection of System Log Datasets for AI-driven Log Analytics.* IEEE ISSRE, 2023.
+- **Runbooks** (`data/runbooks/RB-*.md`, 22 fix guides; list in `index.json`): written
+  for this project with AI assistance and reviewed by the author. Each follows one
+  template (Symptoms, Log signs, Likely causes, Check, Fix, Prevent, Escalate). To
+  avoid leakage into the evaluation, they are generic: they list common error
+  patterns, but no hostnames, usernames, variable names or numbers from the test
+  incidents.
 
 ## Status
 
@@ -83,6 +90,7 @@ docker compose down                # stop it (data is kept)
 - [x] Week 2 Day 6: 15 own tickets with synthetic logs; 50 incidents, 30 with logs
 - [ ] Week 2 Day 7: golden labels, 15 / 50 done (labelling rules in `docs/labelling_guide.md`,
       22 runbook IDs in `data/runbooks/index.json`, tool in `app/label_tool.py`)
+- [x] Week 2 Day 8: 22 generic runbooks written, checked and loaded into Postgres
 
 ## Database tables
 
