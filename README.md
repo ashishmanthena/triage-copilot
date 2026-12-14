@@ -29,6 +29,8 @@ Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
 docker compose up -d               # start Postgres 17 + pgvector
 docker compose ps                  # wait for "(healthy)"
 python scripts/day3_db_check.py    # should print "PASS"
+python -m src.db                   # create the tables (safe to repeat)
+python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
 docker compose down                # stop it (data is kept)
 ```
 
@@ -38,7 +40,7 @@ docker compose down                # stop it (data is kept)
 |---|---|
 | `docker-compose.yml`, `db/` | Postgres + pgvector database (Docker) and its setup SQL |
 | `data/tickets`, `data/logs`, `data/runbooks` | Public + synthetic incidents, log snippets and fix guides |
-| `src/` | Copilot code; `src/llm.py` holds the single `chat()` helper for all model calls |
+| `src/` | Copilot code; `src/llm.py` holds the single `chat()` helper for all model calls, `src/db.py` the single database connection |
 | `eval/` | `evaluate.py` (scoring) and `promote.py` (promotion gate) |
 | `app/` | Streamlit demo |
 | `results/` | Evaluation outputs (CSV) |
@@ -57,3 +59,16 @@ docker compose down                # stop it (data is kept)
 - [x] Week 1 Day 1: setup + first JSON triage call
 - [x] Week 1 Day 2: 35 varied public incident tickets selected
 - [x] Week 1 Day 3: Postgres + pgvector running in Docker, reachable from Python
+- [x] Week 1 Day 4: 8-table schema (`db/schema.sql`); 35 tickets loaded into Postgres
+
+## Database tables
+
+| Table | One row is |
+|---|---|
+| `incidents` | a support ticket (what the AI reads) |
+| `logs` | a log snippet attached to a ticket |
+| `golden_labels` | the correct answer for a ticket, kept apart from the input |
+| `runbooks` / `runbook_chunks` | a fix guide / a piece of it with its embedding (RAG) |
+| `triage_runs` | one copilot answer, with model, prompt version, tokens, cost and latency |
+| `approvals` | an engineer's approve/reject decision on a copilot answer |
+| `eval_runs` | one evaluation of a model + prompt on the golden set |
