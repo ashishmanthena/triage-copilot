@@ -1,0 +1,28 @@
+[
+  {"id": "RB-NET-DNS",          "category": "network",     "title": "DNS resolution failures (SERVFAIL, cannot resolve host)"},
+  {"id": "RB-NET-VPN",          "category": "network",     "title": "VPN tunnel down or remote users cannot connect"},
+  {"id": "RB-NET-TLS",          "category": "network",     "title": "Expired or invalid TLS/SSL certificate"},
+  {"id": "RB-NET-PROXY",        "category": "network",     "title": "Connection drops, proxy failures and high latency"},
+  {"id": "RB-NET-CLUSTER",      "category": "network",     "title": "Cluster nodes cannot reach each other (quorum, election, broken links)"},
+
+  {"id": "RB-DB-CONNECTIONS",   "category": "database",    "title": "Database connection limit reached (too many clients, pool exhausted)"},
+  {"id": "RB-DB-DEADLOCK",      "category": "database",    "title": "Deadlocks and lock contention"},
+  {"id": "RB-DB-SLOW-QUERY",    "category": "database",    "title": "Slow queries and missing indexes"},
+  {"id": "RB-DB-REPLICATION",   "category": "database",    "title": "Replica lag and stale reads"},
+  {"id": "RB-DB-STORAGE",       "category": "database",    "title": "Storage errors, corrupted or lost data, restoring from backup"},
+
+  {"id": "RB-APP-DISK-FULL",    "category": "application", "title": "Disk full (No space left on device)"},
+  {"id": "RB-APP-OOM",          "category": "application", "title": "Out of memory: processes or containers killed (OOMKilled)"},
+  {"id": "RB-APP-BAD-DEPLOY",   "category": "application", "title": "Crash loop after a deploy: missing config, rollback"},
+  {"id": "RB-APP-WEB-ERRORS",   "category": "application", "title": "Web server errors (502/503, upstream down, worker errors)"},
+  {"id": "RB-APP-OVERLOAD",     "category": "application", "title": "Slowdowns and crashes under peak load (capacity, scaling)"},
+  {"id": "RB-APP-INTEGRATION",  "category": "application", "title": "Third-party integration and sync failures"},
+
+  {"id": "RB-ACC-LOCKED",       "category": "access",      "title": "Account locked after failed logins"},
+  {"id": "RB-ACC-PASSWORD",     "category": "access",      "title": "Expired or reset passwords, login rejected"},
+  {"id": "RB-ACC-PERMISSIONS",  "category": "access",      "title": "Permission denied (403, AccessDenied) after policy changes"},
+  {"id": "RB-ACC-BRUTE-FORCE",  "category": "access",      "title": "Brute-force logins and suspected security breach"},
+
+  {"id": "RB-OPS-BACKUP",       "category": "other",       "title": "Backups failing or not running, and alerting on it"},
+  {"id": "RB-OPS-DEVICE",       "category": "other",       "title": "End-user device, hardware and local software problems"}
+]

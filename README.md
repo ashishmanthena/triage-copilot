@@ -32,6 +32,7 @@ python scripts/day3_db_check.py    # should print "PASS"
 python -m src.db                   # create the tables (safe to repeat)
 python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
 python scripts/load_logs.py        # attach log snippets to tickets ("logs" table)
+streamlit run app/label_tool.py    # label the golden set (saves to DB + data/golden/golden.json)
 docker compose down                # stop it (data is kept)
 ```
 
@@ -80,6 +81,8 @@ docker compose down                # stop it (data is kept)
 - [x] Week 1 Day 4: 8-table schema (`db/schema.sql`); 35 tickets loaded into Postgres
 - [x] Week 1 Day 5: 22 Loghub log snippets; 15 attached to tickets in the `logs` table
 - [x] Week 2 Day 6: 15 own tickets with synthetic logs; 50 incidents, 30 with logs
+- [ ] Week 2 Day 7: golden labels, 15 / 50 done (labelling rules in `docs/labelling_guide.md`,
+      22 runbook IDs in `data/runbooks/index.json`, tool in `app/label_tool.py`)
 
 ## Database tables
 

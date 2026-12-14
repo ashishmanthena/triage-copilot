@@ -1,0 +1,220 @@
+[
+  {
+    "incident_id": "OWN-001",
+    "severity": "P1",
+    "category": "network",
+    "root_cause": "CoreDNS reloaded a new config at 09:08:51 that forwards internal.example.com lookups to upstream DNS servers 10.20.0.53 and 10.20.0.54, which are unreachable, so every internal hostname returns SERVFAIL and the apps can't resolve inventory-api, orders-db or admin. The likely cause is the network team's change to the office DNS servers last night.",
+    "evidence_lines": [
+      "2026-12-02T09:08:51Z [INFO] plugin/reload: Running configuration SHA512 = 4f1a...e09c",
+      "2026-12-02T09:10:02Z [ERROR] plugin/errors: 2 inventory-api.internal.example.com. A: plugin/forward: no healthy upstreams",
+      "2026-12-02T09:10:04Z [WARNING] plugin/health: forward upstream 10.20.0.53:53 unreachable: dial udp 10.20.0.53:53: i/o timeout",
+      "2026-12-02T09:10:04Z [WARNING] plugin/health: forward upstream 10.20.0.54:53 unreachable: dial udp 10.20.0.54:53: i/o timeout"
+    ],
+    "runbook_ids": [
+      "RB-NET-DNS"
+    ]
+  },
+  {
+    "incident_id": "OWN-002",
+    "severity": "P2",
+    "category": "network",
+    "root_cause": "The external network interface eth1 on the VPN gateway vpn-gw-01 went down at 13:59:10, so the gateway lost its route to the internet (\"Network is unreachable\", \"no route to 198.51.100.1\"). It can't answer remote clients or set up tunnels (0 IKE_SAs established), which is why remote users time out on \"Connecting...\". Office users aren't affected because they don't go through the VPN.",
+    "evidence_lines": [
+      "Dec 03 13:59:10 vpn-gw-01 kernel: [881220.114] eth1: Link is Down",
+      "Dec 03 14:00:01 vpn-gw-01 charon: 05[NET] error writing to socket: Network is unreachable",
+      "Dec 03 14:00:01 vpn-gw-01 charon: 05[IKE] unable to initiate IKE_SA: no route to 198.51.100.1"
+    ],
+    "runbook_ids": [
+      "RB-NET-VPN"
+    ]
+  },
+  {
+    "incident_id": "OWN-003",
+    "severity": "P1",
+    "category": "network",
+    "root_cause": "The TLS certificate for shop.example.com expired at 23:59:59 GMT on Dec 3, so browsers block the site and the mobile app rejects the connection. The automatic certbot renewal failed with a connection timeout, which points to a firewall blocking the validation request, so the certificate was never replaced.",
+    "evidence_lines": [
+      "2026-12-04 06:12:00 [warn] certbot-renew: renewal of shop.example.com skipped: 'Timeout during connect (likely firewall problem)' on HTTP-01 challenge",
+      "2026-12-04 06:12:00 [warn] certbot-renew: 0 renewed, 1 failed",
+      "2026-12-04 08:15:21 [info] check-cert: shop.example.com notAfter=Dec  3 23:59:59 2026 GMT (EXPIRED 8h15m ago)"
+    ],
+    "runbook_ids": [
+      "RB-NET-TLS"
+    ]
+  },
+  {
+    "incident_id": "OWN-004",
+    "severity": "P1",
+    "category": "database",
+    "root_cause": "PostgreSQL ran out of connection slots (\"too many clients already\") because the flash sale brought 4x normal traffic and the pgbouncer pool was full at 100/100 with 312 clients waiting. Checkout needs a database connection, so it returns 500, while product browsing still works because it is served from cache.",
+    "evidence_lines": [
+      "2026-12-05 18:05:03 UTC [postgres] FATAL:  sorry, too many clients already",
+      "2026-12-05 18:05:03 UTC [app] ERROR checkout: psycopg.OperationalError: connection failed: FATAL:  sorry, too many clients already",
+      "2026-12-05 18:05:04 UTC [pgbouncer] LOG stats: 100 active server conns, pool size 100/100, 312 clients waiting"
+    ],
+    "runbook_ids": [
+      "RB-DB-CONNECTIONS",
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "OWN-005",
+    "severity": "P3",
+    "category": "database",
+    "root_cause": "Order transactions and stock-update transactions lock the same orders and stock rows in opposite order, so they deadlock and PostgreSQL kills one of them (\"deadlock detected\"). The app has no retry on deadlock (retry 0/0), so the order save fails and the customer sees the error.",
+    "evidence_lines": [
+      "2026-12-06 11:42:11 UTC [3140] ERROR:  deadlock detected",
+      "2026-12-06 11:42:11 UTC [3140] DETAIL:  Process 3140 waits for ShareLock on transaction 991204; blocked by process 3121.",
+      "\tProcess 3121 waits for ShareLock on transaction 991206; blocked by process 3140.",
+      "2026-12-06 11:42:11 UTC [app] ERROR orders: could not save order 55120: deadlock detected (retry 0/0)"
+    ],
+    "runbook_ids": [
+      "RB-DB-DEADLOCK"
+    ]
+  },
+  {
+    "incident_id": "OWN-006",
+    "severity": "P3",
+    "category": "database",
+    "root_cause": "The new customer-email filter from last week's release queries on lower(c.email), and there's no index on that expression, so PostgreSQL does a full sequential scan of about 1.2 million customer rows to find one match. That makes the report query take about 40 seconds and time out.",
+    "evidence_lines": [
+      "2026-12-07 10:02:14 UTC [4410] LOG:  duration: 41022.517 ms  statement: SELECT region, sum(total) FROM orders o JOIN customers c ON c.id = o.customer_id WHERE lower(c.email) = lower($1) AND o.created_at >= $2 GROUP BY region",
+      "\t  ->  Seq Scan on customers c  (cost=0.00..92018.40 rows=6100 width=8) (actual time=0.03..29875.2 rows=1 loops=1)",
+      "\t        Filter: (lower(email) = lower('a.k@example.com'))",
+      "\t        Rows Removed by Filter: 1219844"
+    ],
+    "runbook_ids": [
+      "RB-DB-SLOW-QUERY"
+    ]
+  },
+  {
+    "incident_id": "OWN-007",
+    "severity": "P3",
+    "category": "database",
+    "root_cause": "The nightly VACUUM FULL on the orders table generated 38 GB of WAL, and replica-1 can't replay it fast enough because its disk is saturated (iowait 92%), so it is now more than 1.5 hours behind the primary. The customer site reads from replica-1, so customers see old order status, while the admin panel reads from the primary and shows the correct status.",
+    "evidence_lines": [
+      "2026-12-08 03:41:12 UTC [primary] LOG:  maintenance: VACUUM FULL orders finished (wal generated: 38 GB)",
+      "2026-12-08 08:00:01 UTC [replica-1] LOG:  recovery is replaying WAL slowly: disk write latency 180 ms (iowait 92%)",
+      "2026-12-08 09:30:00 UTC [monitor] WARN replica-1 replay_lag=01:35:02 (threshold 00:00:30)",
+      "2026-12-08 09:30:05 UTC [app] INFO  customer-site: read queries routed to replica-1 (read_replica=true)"
+    ],
+    "runbook_ids": [
+      "RB-DB-REPLICATION"
+    ]
+  },
+  {
+    "incident_id": "OWN-008",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "The root disk on portal-01 is 100% full because /var/log/portal/debug.log grew to 30.7 GB after log rotation was disabled on Nov 20. Uploads fail with \"No space left on device\" when the portal tries to write the temporary file.",
+    "evidence_lines": [
+      "Dec 09 15:20:45 portal-01 portal[2210]: ERROR upload u-88120 failed: [Errno 28] No space left on device: '/var/portal/uploads/tmp/u-88120.part'",
+      "Dec 09 15:22:00 portal-01 disk-check: /dev/sda1 mounted on / use=100% avail=0 (inodes 41%)",
+      "Dec 09 15:22:01 portal-01 disk-check: /var/log/portal/debug.log 30.7G (log rotation disabled since 2026-11-20)"
+    ],
+    "runbook_ids": [
+      "RB-APP-DISK-FULL"
+    ]
+  },
+  {
+    "incident_id": "OWN-009",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "Rendering the 312-page yearly statement for customer 44120 pushes the invoice worker past its 1Gi memory limit, so Kubernetes kills it (OOMKilled). After each restart the worker picks up the same job again and gets killed again, so the queue never moves.",
+    "evidence_lines": [
+      "Dec 10 09:12:03 node-3 invoice-worker[1]: INFO rendering statement yearly-2026 for customer 44120 (pages=312)",
+      "Dec 10 09:12:41 node-3 kernel: [512331.022] Memory cgroup out of memory: Killed process 88213 (python) total-vm:2891220kB, anon-rss:1046320kB",
+      "Dec 10 09:12:42 node-3 kubelet: invoice-worker-7d9f8 container \"worker\" terminated: reason=OOMKilled exitCode=137 (limit memory=1Gi)",
+      "Dec 10 09:13:22 node-3 invoice-worker[1]: INFO rendering statement yearly-2026 for customer 44120 (pages=312)"
+    ],
+    "runbook_ids": [
+      "RB-APP-OOM"
+    ]
+  },
+  {
+    "incident_id": "OWN-010",
+    "severity": "P1",
+    "category": "application",
+    "root_cause": "payment-service v2.4.0 renamed the environment variable PAYMENTS_GATEWAY_URL to PAYMENT_API_URL, but the deployment config was never updated with the new name. The service crashes on startup with KeyError: 'PAYMENT_API_URL', goes into CrashLoopBackOff, and no pods become ready.",
+    "evidence_lines": [
+      "2026-12-11T11:30:22Z payment-service: KeyError: 'PAYMENT_API_URL'",
+      "2026-12-11T11:33:05Z kubelet: payment-service-6c5b9 status=CrashLoopBackOff restarts=6",
+      "2026-12-11T11:33:05Z deploy-bot: v2.4.0 changelog: \"renamed env PAYMENTS_GATEWAY_URL -> PAYMENT_API_URL\""
+    ],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY"
+    ]
+  },
+  {
+    "incident_id": "OWN-011",
+    "severity": "P1",
+    "category": "application",
+    "root_cause": "The API backend process (api-gunicorn) on api-01 was killed with SIGKILL at 10:15:01, and systemd then refused to restart it (\"Start request repeated too quickly\"). Nothing is listening on 127.0.0.1:8080, so Nginx gets \"Connection refused\" and returns 502 for every API request, while the static marketing site keeps working.",
+    "evidence_lines": [
+      "2026/12/12 10:15:03 [error] 2211#2211: *51231 connect() failed (111: Connection refused) while connecting to upstream, client: 198.51.100.20, server: api.example.com, request: \"GET /v1/orders HTTP/1.1\", upstream: \"http://127.0.0.1:8080/v1/orders\"",
+      "Dec 12 10:15:01 api-01 systemd[1]: api-gunicorn.service: Main process exited, code=killed, status=9/KILL",
+      "Dec 12 10:15:01 api-01 systemd[1]: api-gunicorn.service: Start request repeated too quickly. Refusing to restart."
+    ],
+    "runbook_ids": [
+      "RB-APP-WEB-ERRORS"
+    ]
+  },
+  {
+    "incident_id": "OWN-012",
+    "severity": "P4",
+    "category": "access",
+    "root_cause": "r.sharma reset their password through the self-service portal on Dec 12, but they are still logging in with the old password, and their Outlook mobile app keeps retrying with the cached old password too. Together these hit the 5-attempt limit and locked the account in Active Directory for 30 minutes, so every login now fails.",
+    "evidence_lines": [
+      "2026-12-12 17:55:10 dc-01 Security: EventID=4724 password reset for r.sharma by self-service portal",
+      "2026-12-13 08:43:01 sso-01 auth: login failed user=r.sharma app=outlook-mobile reason=invalid_credentials src=10.60.9.140 (cached old password)",
+      "2026-12-13 08:43:01 dc-01 Security: EventID=4740 A user account was locked out. Account=r.sharma Caller=SSO-01 threshold=5 lockout_duration=30m",
+      "2026-12-13 08:44:20 sso-01 auth: login failed user=r.sharma app=hr-portal reason=account_locked src=10.60.3.21"
+    ],
+    "runbook_ids": [
+      "RB-ACC-LOCKED",
+      "RB-ACC-PASSWORD"
+    ]
+  },
+  {
+    "incident_id": "OWN-013",
+    "severity": "P4",
+    "category": "access",
+    "root_cause": "a.verma's Active Directory password was last set on 2026-09-14 and expired on 2026-12-13 under the 90-day maximum password age, so RADIUS rejects the VPN login with \"Password expired\" (E=648). Webmail still works only because it is reusing a session cookie from Dec 12.",
+    "evidence_lines": [
+      "2026-12-14 09:02:11 radius-01 radiusd: (812) ldap: user a.verma: pwdLastSet=2026-09-14, maxPwdAge=90d -> password expired 2026-12-13",
+      "2026-12-14 09:02:11 radius-01 radiusd: (812) mschap: ERROR: E=648 R=0 C=... V=3 M=Password expired",
+      "2026-12-14 09:10:02 owa-01 auth: login ok user=a.verma app=webmail (session cookie from 2026-12-12)"
+    ],
+    "runbook_ids": [
+      "RB-ACC-PASSWORD"
+    ]
+  },
+  {
+    "incident_id": "OWN-014",
+    "severity": "P3",
+    "category": "access",
+    "root_cause": "On Dec 12 the security team applied the least-privilege-v2 policy to the svc-analytics role, which removed its s3:ListBucket and s3:GetObject permissions on the example-exports bucket. The nightly job now gets AccessDenied when it tries to list the exports, so it fails and the dashboards don't refresh.",
+    "evidence_lines": [
+      "2026-12-12T16:22:10Z audit: principal=sec-admin action=iam:PutRolePolicy role=svc-analytics policy=least-privilege-v2 (removed: s3:ListBucket, s3:GetObject on example-exports)",
+      "2026-12-15T01:00:04Z analytics-job[1]: ERROR botocore.exceptions.ClientError: An error occurred (AccessDenied) when calling the ListObjectsV2 operation: Access Denied",
+      "2026-12-15T01:00:04Z audit: principal=svc-analytics action=s3:ListBucket resource=arn:aws:s3:::example-exports result=AccessDenied reason=\"no identity-based policy allows the s3:ListBucket action\""
+    ],
+    "runbook_ids": [
+      "RB-ACC-PERMISSIONS"
+    ]
+  },
+  {
+    "incident_id": "OWN-015",
+    "severity": "P2",
+    "category": "other",
+    "root_cause": "The password for the database \"backup\" user was rotated on Dec 5 (SEC-1182), but the backup script on db-backup-01 was never updated with the new one, so pg_dump has failed with \"password authentication failed\" every night since Dec 6. Nobody was alerted because the failure email can't be sent (sendmail is not installed on db-backup-01).",
+    "evidence_lines": [
+      "Dec 05 11:20:44 orders-db audit: ALTER ROLE backup PASSWORD '***' (credential rotation, ticket SEC-1182)",
+      "Dec 06 02:00:02 db-backup-01 nightly.sh: pg_dump: error: connection to server at \"orders-db.internal.example.com\" (10.40.1.5), port 5432 failed: FATAL:  password authentication failed for user \"backup\"",
+      "Dec 06 02:00:02 db-backup-01 nightly.sh: notify: mail to dba-alerts@example.com failed: sendmail: command not found"
+    ],
+    "runbook_ids": [
+      "RB-OPS-BACKUP"
+    ]
+  }
+]
