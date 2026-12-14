@@ -33,6 +33,9 @@ python -m src.db                   # create the tables (safe to repeat)
 python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
 python scripts/load_logs.py        # attach log snippets to tickets ("logs" table)
 python scripts/load_runbooks.py    # check + load data/runbooks/RB-*.md ("runbooks" table)
+python -m src.rag index            # embed runbook sections into pgvector (all-MiniLM-L6-v2, local)
+python -m src.rag search "too many clients"   # top 3 runbooks for any text
+python -m src.rag incident OWN-004            # top 3 runbooks for a ticket + its logs
 streamlit run app/label_tool.py    # label the golden set (saves to DB + data/golden/golden.json)
 docker compose down                # stop it (data is kept)
 ```
@@ -91,6 +94,18 @@ docker compose down                # stop it (data is kept)
 - [ ] Week 2 Day 7: golden labels, 15 / 50 done (labelling rules in `docs/labelling_guide.md`,
       22 runbook IDs in `data/runbooks/index.json`, tool in `app/label_tool.py`)
 - [x] Week 2 Day 8: 22 generic runbooks written, checked and loaded into Postgres
+- [x] Week 2 Day 9: runbooks split into 154 section chunks and embedded in pgvector
+      (`src/rag.py`). First check on 25 labelled incidents: correct runbook in the
+      top 3 for 23/25 (15/15 own tickets, 8/10 public tickets)
+
+## How retrieval works
+
+1. Each runbook is split into its 7 sections, and each chunk is prefixed with the runbook title.
+2. Each chunk is embedded locally with `all-MiniLM-L6-v2` (384 numbers) and stored in `runbook_chunks`.
+3. An incident is searched as several queries (its text, and each of its logs), because
+   MiniLM only reads the first 256 tokens of a text.
+4. pgvector returns the closest chunks by cosine distance. Each runbook is scored by its
+   single best chunk, and the top 3 runbooks are returned.
 
 ## Database tables
 

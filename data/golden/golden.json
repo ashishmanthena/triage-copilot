@@ -216,5 +216,143 @@
     "runbook_ids": [
       "RB-OPS-BACKUP"
     ]
+  },
+  {
+    "incident_id": "PUB-001",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Apache's mod_jk connector can't hand requests to the backend application server: every child process logs \"mod_jk child workerEnv in error state\" right after initialising, so dashboard requests never reach the app and the page fails to load. The API credentials are not the problem, which is why checking them didn't help.",
+    "evidence_lines": [
+      "[Sun Dec 04 20:34:25 2005] [error] mod_jk child workerEnv in error state 7",
+      "[Sun Dec 04 20:34:25 2005] [error] mod_jk child workerEnv in error state 9",
+      "[Sun Dec 04 20:34:25 2005] [error] mod_jk child workerEnv in error state 7",
+      "[Sun Dec 04 20:37:49 2005] [error] mod_jk child workerEnv in error state 6"
+    ],
+    "runbook_ids": [
+      "RB-APP-WEB-ERRORS"
+    ]
+  },
+  {
+    "incident_id": "PUB-002",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "The ZooKeeper server is healthy (it keeps accepting connections and creating sessions), so the database or server isn't the problem. The only warnings are several clients connecting with an old client protocol that the server says it will drop if it goes into read-only mode, which points to an outdated client library on the sync side as the most likely cause.",
+    "evidence_lines": [
+      "2015-07-30 16:12:01,554 - WARN  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:ZooKeeperServer@793] - Connection request from old client /10.10.34.19:33442; will be dropped if server is in r-o mode",
+      "2015-07-30 16:18:36,818 - WARN  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:ZooKeeperServer@793] - Connection request from old client /10.10.34.20:56418; will be dropped if server is in r-o mode",
+      "2015-07-30 16:18:38,680 - WARN  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:ZooKeeperServer@793] - Connection request from old client /10.10.34.42:34164; will be dropped if server is in r-o mode",
+      "2015-07-30 16:34:50,091 - WARN  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:ZooKeeperServer@793] - Connection request from old client /10.10.34.11:54411; will be dropped if server is in r-o mode"
+    ],
+    "runbook_ids": [
+      "RB-APP-INTEGRATION"
+    ]
+  },
+  {
+    "incident_id": "PUB-003",
+    "severity": "P2",
+    "category": "access",
+    "root_cause": "The SSH server is under a brute-force attack: several outside IPs (173.234.31.186, 52.80.34.196) keep trying to log in with guessed usernames such as \"webmaster\" and \"test9\". Every attempt in these logs fails, so they show attempted break-ins, not a confirmed breach.",
+    "evidence_lines": [
+      "Dec 10 06:55:48 LabSZ sshd[24200]: Failed password for invalid user webmaster from 173.234.31.186 port 38926 ssh2",
+      "Dec 10 07:07:38 LabSZ sshd[24206]: Invalid user test9 from 52.80.34.196",
+      "Dec 10 07:07:45 LabSZ sshd[24206]: Failed password for invalid user test9 from 52.80.34.196 port 36060 ssh2",
+      "Dec 10 07:08:28 LabSZ sshd[24208]: reverse mapping checking getaddrinfo for ns.marryaldkfaczcz.com [173.234.31.186] failed - POSSIBLE BREAK-IN ATTEMPT!"
+    ],
+    "runbook_ids": [
+      "RB-ACC-BRUTE-FORCE"
+    ]
+  },
+  {
+    "incident_id": "PUB-004",
+    "severity": "P3",
+    "category": "access",
+    "root_cause": "The server's logs show no fault on our side. Instead they show a brute-force attack: 218.188.2.4 tried an unknown username, and 220-135-151-1.hinet-ip.hinet.net made about ten root login attempts in the same second, all of which failed. The browser cache is not the cause, and the logs don't show this user's own login attempts.",
+    "evidence_lines": [
+      "Jun 14 15:16:02 combo sshd(pam_unix)[19937]: check pass; user unknown",
+      "Jun 14 15:16:02 combo sshd(pam_unix)[19937]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=218.188.2.4 ",
+      "Jun 15 02:04:59 combo sshd(pam_unix)[20882]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=220-135-151-1.hinet-ip.hinet.net  user=root",
+      "Jun 15 02:04:59 combo sshd(pam_unix)[20884]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=220-135-151-1.hinet-ip.hinet.net  user=root"
+    ],
+    "runbook_ids": [
+      "RB-ACC-BRUTE-FORCE",
+      "RB-ACC-LOCKED"
+    ]
+  },
+  {
+    "incident_id": "PUB-005",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: the JIRA integration fails because the Elasticsearch version it connects to is not compatible with the client library the Node.js server uses (for example, after an Elasticsearch upgrade). Restarting the server and checking the API credentials didn't help, which rules out a stuck process and a login problem.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-INTEGRATION"
+    ]
+  },
+  {
+    "incident_id": "PUB-006",
+    "severity": "P2",
+    "category": "network",
+    "root_cause": "ZooKeeper node 1 can't reach node 2 at its election address (10.10.34.12:3888), so the coordination cluster has a broken link between its nodes. After that, client connections drop and sessions expire on the 10-second timeout, so all the integrations that depend on ZooKeeper fail at the same time.",
+    "evidence_lines": [
+      "2015-07-30 17:55:26,200 - WARN  [WorkerSender[myid=1]:QuorumCnxManager@368] - Cannot open channel to 2 at election address /10.10.34.12:3888",
+      "2015-07-30 19:50:21,400 - WARN  [NIOServerCxn.Factory:0.0.0.0/0.0.0.0:2181:NIOServerCnxn@349] - caught end of stream exception",
+      "2015-07-30 20:06:34,001 - INFO  [SessionTracker:ZooKeeperServer@325] - Expiring session 0x24ede63a01b003b, timeout of 10000ms exceeded",
+      "2015-07-30 20:13:46,001 - INFO  [SessionTracker:ZooKeeperServer@325] - Expiring session 0x34ede65503f0036, timeout of 10000ms exceeded"
+    ],
+    "runbook_ids": [
+      "RB-NET-CLUSTER"
+    ]
+  },
+  {
+    "incident_id": "PUB-007",
+    "severity": "P3",
+    "category": "access",
+    "root_cause": "Kerberos logins from 163.27.187.39 are being rejected (\"Permission denied in replay cache code\"): many login attempts from the same address in the same second look like replayed authentication requests, so the server refuses them all. A separate IP (195.129.24.210) is also failing root SSH logins, and the logs show no password-policy change.",
+    "evidence_lines": [
+      "Jun 30 20:16:26 combo sshd(pam_unix)[19208]: authentication failure; logname= uid=0 euid=0 tty=NODEVssh ruser= rhost=195.129.24.210  user=root",
+      "Jun 30 20:53:04 combo klogind[19272]: Authentication failed from 163.27.187.39 (163.27.187.39): Permission denied in replay cache code ",
+      "Jun 30 20:53:04 combo klogind[19272]: Kerberos authentication failed "
+    ],
+    "runbook_ids": [
+      "RB-ACC-BRUTE-FORCE",
+      "RB-ACC-PASSWORD"
+    ]
+  },
+  {
+    "incident_id": "PUB-008",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "Likely: a recent software update to the data encryption system introduced a fault or incompatibility. The problem started abruptly, and restarting and applying more updates didn't fix it, which points to a bad update rather than a temporary glitch.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY",
+      "RB-NET-TLS"
+    ]
+  },
+  {
+    "incident_id": "PUB-009",
+    "severity": "P1",
+    "category": "application",
+    "root_cause": "Apache's mod_jk connector fails to start properly: child processes go missing from the scoreboard (\"Can't find child … in scoreboard\"), workers end up in error states, and mod_jk child init fails (-2). Apache therefore can't pass requests to the backend application servers, so every product behind it goes down.",
+    "evidence_lines": [
+      "[Sun Dec 04 17:43:08 2005] [error] jk2_init() Can't find child 1566 in scoreboard",
+      "[Sun Dec 04 17:43:12 2005] [error] mod_jk child workerEnv in error state 9",
+      "[Sun Dec 04 17:43:12 2005] [error] mod_jk child workerEnv in error state 8",
+      "[Sun Dec 04 17:43:12 2005] [error] mod_jk child init 1 -2"
+    ],
+    "runbook_ids": [
+      "RB-APP-WEB-ERRORS"
+    ]
+  },
+  {
+    "incident_id": "PUB-010",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "Likely: the servers are running out of resources (memory or CPU) under the current load, so several applications crash at the same time. Restarts help only briefly because the load comes back, and software updates don't change capacity.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-OOM",
+      "RB-APP-OVERLOAD"
+    ]
   }
 ]
