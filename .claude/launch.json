@@ -4,7 +4,7 @@
     {
       "name": "label-tool",
       "runtimeExecutable": ".venv/bin/streamlit",
-      "runtimeArgs": ["run", "app/label_tool.py", "--server.headless", "true", "--server.port", "8501", "--browser.gatherUsageStats", "false"],
+      "runtimeArgs": ["run", "app/label_tool.py", "--server.headless", "true", "--server.address", "127.0.0.1", "--server.port", "8501", "--browser.gatherUsageStats", "false"],
       "port": 8501
     }
   ]

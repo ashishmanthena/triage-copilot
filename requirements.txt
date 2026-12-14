@@ -16,5 +16,8 @@ scikit-learn>=1.5
 # --- Demo (Week 4) ---
 streamlit>=1.38
 
+# --- Tests ---
+pytest>=8.3
+
 # --- Notebooks (optional, handy for exploring data) ---
 ipykernel>=6.29

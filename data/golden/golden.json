@@ -354,5 +354,294 @@
       "RB-APP-OOM",
       "RB-APP-OVERLOAD"
     ]
+  },
+  {
+    "incident_id": "PUB-011",
+    "severity": "P4",
+    "category": "other",
+    "root_cause": "Likely: the Surface Pro 8 doesn't have enough free memory or CPU to run QuickBooks and Excel together smoothly (or another app is competing for resources), so report writing is slow. Restarting and reinstalling didn't help, which points to the device's resources rather than a broken install.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-OPS-DEVICE"
+    ]
+  },
+  {
+    "incident_id": "PUB-012",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: at peak hours the ClickUp server doesn't have enough capacity for the load, and integrations that keep failing add extra load, so the app crashes. Clearing the cache and updating the app didn't help because the problem is on the server side, not on users' devices.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "PUB-013",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "Likely: the analytics platform's storage ran out of free space, so it can no longer write data and stopped working. Restarting UniFi didn't help because UniFi is the network, not the storage.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-DB-STORAGE",
+      "RB-APP-DISK-FULL"
+    ]
+  },
+  {
+    "incident_id": "PUB-014",
+    "severity": "P1",
+    "category": "database",
+    "root_cause": "Likely: the upgrade to Cassandra 4.0 failed or was incompatible with the platform (for example in data format or schema), so the system crashed and some project data was lost or became unreadable. Restarting and reconfiguring Zapier didn't help because the problem is in the upgraded database, not the integration.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY",
+      "RB-DB-STORAGE"
+    ]
+  },
+  {
+    "incident_id": "PUB-015",
+    "severity": "P2",
+    "category": "database",
+    "root_cause": "Likely: the Smart-Tracker data in the database is inconsistent or corrupted, probably written that way by the recent update. Rolling back the code didn't fix it because the bad data is still in the database.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-DB-STORAGE"
+    ]
+  },
+  {
+    "incident_id": "PUB-016",
+    "severity": "P2",
+    "category": "database",
+    "root_cause": "Likely: the recent MongoDB 4.4 update made the database incompatible with the project management tools (for example an outdated driver or changed configuration), so the tools can't connect to their data and are down. Restarting and clearing the cache didn't help because the incompatibility is still there.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY",
+      "RB-DB-CONNECTIONS"
+    ]
+  },
+  {
+    "incident_id": "PUB-017",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: at peak hours the servers don't have enough capacity for the extra demand, so project loads slow down. Clearing caches and optimising database queries didn't help because the bottleneck is overall server capacity, not individual queries.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "PUB-018",
+    "severity": "P1",
+    "category": "application",
+    "root_cause": "Likely: the servers were overloaded by peak traffic, so the services, including Outlook and the Redis 6.2 cache behind them, stopped responding. Restarting didn't fix it because the traffic is still too high for the current capacity.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "PUB-019",
+    "severity": "P1",
+    "category": "database",
+    "root_cause": "The storage layer (HDFS) is failing to serve data blocks: many different DataNodes log \"Got exception while serving\" a block to clients, so the service can't read parts of its stored data and project data looks lost. The UniFi update and the HDMI cable have nothing to do with it.",
+    "evidence_lines": [
+      "081109 214043 2561 WARN dfs.DataNode$DataXceiver: 10.251.30.85:50010:Got exception while serving blk_-2918118818249673980 to /10.251.90.64:",
+      "081109 214402 2677 WARN dfs.DataNode$DataXceiver: 10.251.126.255:50010:Got exception while serving blk_8376667364205250596 to /10.251.91.159:",
+      "081109 214529 2747 WARN dfs.DataNode$DataXceiver: 10.251.123.132:50010:Got exception while serving blk_3763728533434719668 to /10.251.38.214:",
+      "081109 214910 2848 WARN dfs.DataNode$DataXceiver: 10.250.13.188:50010:Got exception while serving blk_6241141267506413726 to /10.251.194.245:"
+    ],
+    "runbook_ids": [
+      "RB-DB-STORAGE"
+    ]
+  },
+  {
+    "incident_id": "PUB-020",
+    "severity": "P3",
+    "category": "database",
+    "root_cause": "Likely: the recent MySQL update is incompatible with the dashboard (for example a changed authentication method or an outdated driver), so the dashboard can't connect to or query its database and fails to load. Restarting the server didn't help because the incompatibility is still there.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY"
+    ]
+  },
+  {
+    "incident_id": "PUB-021",
+    "severity": "P3",
+    "category": "other",
+    "root_cause": "Likely: a recent hardware upgrade was incompatible with the system (for example missing drivers or firmware), which made it crash, so the user can't open their medical records. Restarting the KVM switch didn't help because the switch only connects keyboard, video and mouse to the machine, and the crash is in the upgraded hardware itself.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-OPS-DEVICE"
+    ]
+  },
+  {
+    "incident_id": "PUB-022",
+    "severity": "P2",
+    "category": "network",
+    "root_cause": "All traffic goes through the proxy proxy.cse.cuhk.edu.hk:5070, and several connections through it close in under a second or are cancelled before they finish, so some services drop out while others (such as Firefox) still work. The logs point to the proxy path rather than the Netgear mesh routers.",
+    "evidence_lines": [
+      "[10.30 17:56:05] WeChat.exe - proxy.cse.cuhk.edu.hk:5070 close, 451 bytes sent, 353 bytes received, lifetime <1 sec",
+      "[10.30 17:56:23] WeChat.exe - proxy.cse.cuhk.edu.hk:5070 close, 451 bytes sent, 353 bytes received, lifetime <1 sec",
+      "[10.30 17:57:12] YodaoDict.exe - oimagec7.ydstatic.com:80 error : A connection request was canceled before the completion. ",
+      "[10.30 17:59:03] svchost.exe *64 - proxy.cse.cuhk.edu.hk:5070 close, 293 bytes sent, 514 bytes received, lifetime <1 sec"
+    ],
+    "runbook_ids": [
+      "RB-NET-PROXY"
+    ]
+  },
+  {
+    "incident_id": "PUB-023",
+    "severity": "P3",
+    "category": "network",
+    "root_cause": "The proxy proxy.cse.cuhk.edu.hk:5070 refuses some connections: it returns status 403 and can't reach the target 203.205.129.102:8080, so traffic to that destination is blocked, while other sites keep working through the proxy. This points to a proxy configuration or blocking rule, not malware, and nothing in the logs suggests an intrusion.",
+    "evidence_lines": [
+      "[07.26 14:11:50] WeChat.exe - 203.205.129.102:8080 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy server cannot establish a connection with the target, status code 403"
+    ],
+    "runbook_ids": [
+      "RB-NET-PROXY"
+    ]
+  },
+  {
+    "incident_id": "PUB-024",
+    "severity": "P3",
+    "category": "network",
+    "root_cause": "The connection between ZooKeeper node 1 and its peer (id 188978561024) keeps breaking and reconnecting between 19:13 and 19:14, so the cluster nodes can't stay in sync. While the link keeps dropping, cluster coordination stalls, which delays the project updates.",
+    "evidence_lines": [
+      "2015-07-29 19:13:24,282 - WARN  [RecvWorker:188978561024:QuorumCnxManager$RecvWorker@762] - Connection broken for id 188978561024, my id = 1, error = ",
+      "2015-07-29 19:13:27,721 - WARN  [RecvWorker:188978561024:QuorumCnxManager$RecvWorker@762] - Connection broken for id 188978561024, my id = 1, error = ",
+      "2015-07-29 19:13:47,731 - WARN  [RecvWorker:188978561024:QuorumCnxManager$RecvWorker@762] - Connection broken for id 188978561024, my id = 1, error = ",
+      "2015-07-29 19:13:54,399 - WARN  [RecvWorker:188978561024:QuorumCnxManager$RecvWorker@762] - Connection broken for id 188978561024, my id = 1, error = "
+    ],
+    "runbook_ids": [
+      "RB-NET-CLUSTER"
+    ]
+  },
+  {
+    "incident_id": "PUB-025",
+    "severity": "P4",
+    "category": "network",
+    "root_cause": "Some connections through the proxy proxy.cse.cuhk.edu.hk:5070 fail: the proxy closes the connection unexpectedly, requests are cancelled before they finish, and one connection received 0 bytes. Other traffic through the same proxy (Chrome, SogouCloud) works, so the drops come from the proxy, not the user's router, which is why resetting the router didn't help.",
+    "evidence_lines": [
+      "[10.30 17:15:10] QQ.exe - tcpconn.tencent.com:80 close, 133 bytes sent, 0 bytes received, lifetime <1 sec",
+      "[10.30 17:15:42] QQ.exe - tcpconn6.tencent.com:443 error : A connection request was canceled before the completion.",
+      "[10.30 17:16:10] QQ.exe - tcpconn4.tencent.com:80 error : Could not connect through proxy proxy.cse.cuhk.edu.hk:5070 - Proxy closed the connection unexpectedly. "
+    ],
+    "runbook_ids": [
+      "RB-NET-PROXY"
+    ]
+  },
+  {
+    "incident_id": "PUB-026",
+    "severity": "P4",
+    "category": "other",
+    "root_cause": "Likely: the screen recording software or its dependencies on the user's computer are outdated or incompatible with the project management platform, so the upload fails. Restarting and checking the network didn't help, which rules out a temporary glitch and a connection problem.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-OPS-DEVICE"
+    ]
+  },
+  {
+    "incident_id": "PUB-027",
+    "severity": "P4",
+    "category": "other",
+    "root_cause": "Likely: a software conflict on the user's devices (for example between the ASUS Xonar AE sound card driver and the meeting app, or audio enhancements left on) causes audio latency in meetings. Updating drivers and restarting didn't help, which points to a conflict or wrong setting rather than an outdated driver.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-OPS-DEVICE"
+    ]
+  },
+  {
+    "incident_id": "PUB-028",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "The OpenStack compute node is overcommitting disk: it accepts a new instance that needs 20 GB even though the node only has 15 GB of disk in total, because no disk limit is set (\"defaulting to unlimited\"). Instances can then fill the host disk, which disrupts the services running on them.",
+    "evidence_lines": [
+      "nova-compute.log.1.2017-05-16_13:55:31 2017-05-16 00:00:31.092 2931 INFO nova.compute.claims [req-6a763803-4838-49c7-814e-eaefbaddee9d 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 96abccce-8d1f-4e07-b6d1-4b2ab87e23b4] Attempting claim: memory 2048 MB, disk 20 GB, vcpus 1 CPU",
+      "nova-compute.log.1.2017-05-16_13:55:31 2017-05-16 00:00:31.094 2931 INFO nova.compute.claims [req-6a763803-4838-49c7-814e-eaefbaddee9d 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 96abccce-8d1f-4e07-b6d1-4b2ab87e23b4] Total disk: 15 GB, used: 0.00 GB",
+      "nova-compute.log.1.2017-05-16_13:55:31 2017-05-16 00:00:31.094 2931 INFO nova.compute.claims [req-6a763803-4838-49c7-814e-eaefbaddee9d 113d3a99c3da401fbd62cc2caa5b96d2 54fadb412c4e40cdbaed9335e4c35a9e - - -] [instance: 96abccce-8d1f-4e07-b6d1-4b2ab87e23b4] disk limit not specified, defaulting to unlimited"
+    ],
+    "runbook_ids": [
+      "RB-APP-DISK-FULL"
+    ]
+  },
+  {
+    "incident_id": "PUB-029",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: the encryption process is incompatible with Redis 6.2 (for example after a Redis upgrade that changed behaviour or configuration the process depends on), so it suddenly stopped working. Restarting the NZXT Kraken cooler and checking the iOS settings didn't help because neither is involved in the encryption process.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-BAD-DEPLOY"
+    ]
+  },
+  {
+    "incident_id": "PUB-030",
+    "severity": "P1",
+    "category": "database",
+    "root_cause": "HDFS deleted data blocks: the NameNode marked blocks for deletion (\"NameSystem.delete … added to invalidSet\") on several DataNodes, and DataNodes then fail when serving blocks to clients (\"Got exception while serving\"). That matches project data disappearing. The logs don't show anything to do with Redis 6.2.",
+    "evidence_lines": [
+      "081110 231236 31 INFO dfs.FSNamesystem: BLOCK* NameSystem.delete: blk_-608202790716579401 is added to invalidSet of 10.251.198.33:50010",
+      "081110 231241 26 INFO dfs.FSNamesystem: BLOCK* NameSystem.delete: blk_-1335063409877429524 is added to invalidSet of 10.251.107.196:50010",
+      "081110 231904 17028 WARN dfs.DataNode$DataXceiver: 10.251.75.143:50010:Got exception while serving blk_2262752117989012641 to /10.250.13.188:",
+      "081110 231911 16933 WARN dfs.DataNode$DataXceiver: 10.251.126.227:50010:Got exception while serving blk_-4181768899028058192 to /10.251.26.177:"
+    ],
+    "runbook_ids": [
+      "RB-DB-STORAGE"
+    ]
+  },
+  {
+    "incident_id": "PUB-031",
+    "severity": "P2",
+    "category": "application",
+    "root_cause": "Apache's mod_jk connector can't hand requests to the backend application server: after every startup the child processes log \"mod_jk child workerEnv in error state 6\", so home page requests don't reach the application and the page malfunctions. The error recurs after restarts, which is why restarting the server didn't help.",
+    "evidence_lines": [
+      "[Sun Dec 04 04:47:44 2005] [error] mod_jk child workerEnv in error state 6",
+      "[Sun Dec 04 04:51:18 2005] [error] mod_jk child workerEnv in error state 6",
+      "[Sun Dec 04 04:51:18 2005] [error] mod_jk child workerEnv in error state 6",
+      "[Sun Dec 04 04:51:18 2005] [error] mod_jk child workerEnv in error state 6"
+    ],
+    "runbook_ids": [
+      "RB-APP-WEB-ERRORS"
+    ]
+  },
+  {
+    "incident_id": "PUB-032",
+    "severity": "P4",
+    "category": "other",
+    "root_cause": "Likely: the user's browser is too old to run the dashboard's current scripts, so the page fails to load. Restarting the browser and clearing the cache didn't help because neither updates the browser.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-OPS-DEVICE"
+    ]
+  },
+  {
+    "incident_id": "PUB-033",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: data ingestion overloaded Elasticsearch, and it ran out of resources (memory, or disk space past its safety threshold, which makes it block writes to the indices), so indexing stopped. Restarting didn't help because the same load and the same resource limits come back.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-DISK-FULL",
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "PUB-034",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: the analytics platform's servers don't have enough CPU or memory for the current workload, so queries and processing slow down. Restarting and reviewing the configuration didn't help because the shortage is in capacity, not in a stuck process or a wrong setting.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-OVERLOAD"
+    ]
+  },
+  {
+    "incident_id": "PUB-035",
+    "severity": "P3",
+    "category": "application",
+    "root_cause": "Likely: one of the integrations or plugins that syncs project timelines between the tools is outdated or conflicts with another, so updates stop moving between tools. Restarting Waves and checking the Adobe settings didn't help because neither is part of the sync.",
+    "evidence_lines": [],
+    "runbook_ids": [
+      "RB-APP-INTEGRATION"
+    ]
   }
 ]

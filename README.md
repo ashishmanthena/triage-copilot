@@ -33,12 +33,23 @@ python -m src.db                   # create the tables (safe to repeat)
 python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
 python scripts/load_logs.py        # attach log snippets to tickets ("logs" table)
 python scripts/load_runbooks.py    # check + load data/runbooks/RB-*.md ("runbooks" table)
+python scripts/load_golden.py      # load the 50 golden labels from data/golden/golden.json
 python -m src.rag index            # embed runbook sections into pgvector (all-MiniLM-L6-v2, local)
 python -m src.rag search "too many clients"   # top 3 runbooks for any text
 python -m src.rag incident OWN-004            # top 3 runbooks for a ticket + its logs
 streamlit run app/label_tool.py    # label the golden set (saves to DB + data/golden/golden.json)
 docker compose down                # stop it (data is kept)
 ```
+
+### Tests
+
+```bash
+python -m pytest                   # 22 tests, ~10 s
+```
+
+`tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
+and `tests/test_rag.py` need the database; they skip themselves if Docker isn't running.
+Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
 
 ## Project layout
 
@@ -91,12 +102,15 @@ docker compose down                # stop it (data is kept)
 - [x] Week 1 Day 4: 8-table schema (`db/schema.sql`); 35 tickets loaded into Postgres
 - [x] Week 1 Day 5: 22 Loghub log snippets; 15 attached to tickets in the `logs` table
 - [x] Week 2 Day 6: 15 own tickets with synthetic logs; 50 incidents, 30 with logs
-- [ ] Week 2 Day 7: golden labels, 15 / 50 done (labelling rules in `docs/labelling_guide.md`,
-      22 runbook IDs in `data/runbooks/index.json`, tool in `app/label_tool.py`)
+- [x] Week 2 Day 7: golden labels for all 50 incidents, written by the author (rules in
+      `docs/labelling_guide.md`, 22 runbook IDs in `data/runbooks/index.json`, tool in
+      `app/label_tool.py`). Severity: P1 10, P2 13, P3 20, P4 7
 - [x] Week 2 Day 8: 22 generic runbooks written, checked and loaded into Postgres
 - [x] Week 2 Day 9: runbooks split into 154 section chunks and embedded in pgvector
       (`src/rag.py`). First check on 25 labelled incidents: correct runbook in the
       top 3 for 23/25 (15/15 own tickets, 8/10 public tickets)
+- [x] Week 2 Day 10: pytest suite (22 tests: data integrity, golden set, schema rules,
+      retrieval sanity); golden labels loadable from git (`scripts/load_golden.py`)
 
 ## How retrieval works
 
