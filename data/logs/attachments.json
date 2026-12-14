@@ -1,0 +1,20 @@
+{
+  "_note": "Which log snippet goes with which public ticket. Edit freely: change a log id, or delete a line to leave that ticket without logs. Tickets not listed here have no logs, which is realistic. The 'why' is only for you; it is not loaded.",
+  "attachments": [
+    {"incident_id": "PUB-001", "log_id": "LOG-APACHE-02",    "why": "dashboard stopped loading -> web server worker errors"},
+    {"incident_id": "PUB-003", "log_id": "LOG-OPENSSH-01",   "why": "possible breach, weak passwords -> SSH password-guessing bot"},
+    {"incident_id": "PUB-004", "log_id": "LOG-LINUX-01",     "why": "login suddenly fails -> repeated authentication failures"},
+    {"incident_id": "PUB-006", "log_id": "LOG-ZOOKEEPER-01", "why": "several integrations fail together -> cluster nodes can't reach each other"},
+    {"incident_id": "PUB-007", "log_id": "LOG-LINUX-03",     "why": "credentials stopped working -> Kerberos authentication failed"},
+    {"incident_id": "PUB-009", "log_id": "LOG-APACHE-04",    "why": "outage under peak load -> web server losing track of its worker processes"},
+    {"incident_id": "PUB-019", "log_id": "LOG-HDFS-01",      "why": "service crashed, data lost -> storage errors serving data blocks"},
+    {"incident_id": "PUB-022", "log_id": "LOG-PROXIFIER-03", "why": "network problem -> connection requests cancelled"},
+    {"incident_id": "PUB-023", "log_id": "LOG-PROXIFIER-02", "why": "can't reach data over the network -> proxy connection failed"},
+    {"incident_id": "PUB-024", "log_id": "LOG-ZOOKEEPER-02", "why": "delayed updates, latency -> connections between servers breaking"},
+    {"incident_id": "PUB-025", "log_id": "LOG-PROXIFIER-01", "why": "frequent connection drops -> could not connect to proxy"},
+    {"incident_id": "PUB-028", "log_id": "LOG-OPENSTACK-01", "why": "wide disruption, software incompatibility -> cloud compute warnings"},
+    {"incident_id": "PUB-030", "log_id": "LOG-HDFS-02",      "why": "project data vanished -> storage exceptions"},
+    {"incident_id": "PUB-031", "log_id": "LOG-APACHE-01",    "why": "home page malfunctioning -> web server workers in error state"},
+    {"incident_id": "PUB-002", "log_id": "LOG-ZOOKEEPER-03", "why": "sync fails, suspected connection problem -> server rejecting an outdated client"}
+  ]
+}

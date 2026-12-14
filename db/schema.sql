@@ -32,6 +32,8 @@ CREATE TABLE IF NOT EXISTS logs (
     source      text NOT NULL,                         -- Loghub (public) or synthetic
     content     text NOT NULL                          -- the log lines themselves
 );
+-- Added Day 5: which snippet a row came from (e.g. LOG-APACHE-02). Safe to re-run.
+ALTER TABLE logs ADD COLUMN IF NOT EXISTS snippet_id text UNIQUE;
 
 -- YOUR correct answer for a ticket: the golden set the AI is graded against.
 CREATE TABLE IF NOT EXISTS golden_labels (

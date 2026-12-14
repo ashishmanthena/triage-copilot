@@ -31,6 +31,7 @@ docker compose ps                  # wait for "(healthy)"
 python scripts/day3_db_check.py    # should print "PASS"
 python -m src.db                   # create the tables (safe to repeat)
 python scripts/load_tickets.py     # load data/tickets/*.json into "incidents"
+python scripts/load_logs.py        # attach log snippets to tickets ("logs" table)
 docker compose down                # stop it (data is kept)
 ```
 
@@ -53,6 +54,17 @@ docker compose down                # stop it (data is kept)
   ["Customer Support Tickets"](https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets)
   by Tobias Bueck (Softoft), **CC BY-NC 4.0**. Synthetic (generated) tickets; used
   here for non-commercial research only. Selected with `scripts/day2_pick_tickets.py`.
+- **Logs** (`data/logs/loghub_snippets.json`, 22 snippets of 15 lines): cut from the
+  2k-line samples of [Loghub](https://github.com/logpai/loghub) (OpenSSH, Linux, Apache,
+  HDFS, OpenStack, Proxifier, Zookeeper), which is free for research and academic work.
+  Cut with `scripts/cut_log_snippets.py`; the raw files are not committed. Loghub
+  publishes the logs as collected, without anonymising them, so they may contain IP
+  addresses or usernames. The logs come from systems unrelated to the tickets.
+  `data/logs/attachments.json` pairs 15 tickets with a plausible snippet; the other
+  tickets have no logs.
+
+  > Jieming Zhu, Shilin He, Pinjia He, Jinyang Liu, Michael R. Lyu. *Loghub: A Large
+  > Collection of System Log Datasets for AI-driven Log Analytics.* IEEE ISSRE, 2023.
 
 ## Status
 
@@ -60,6 +72,7 @@ docker compose down                # stop it (data is kept)
 - [x] Week 1 Day 2: 35 varied public incident tickets selected
 - [x] Week 1 Day 3: Postgres + pgvector running in Docker, reachable from Python
 - [x] Week 1 Day 4: 8-table schema (`db/schema.sql`); 35 tickets loaded into Postgres
+- [x] Week 1 Day 5: 22 Loghub log snippets; 15 attached to tickets in the `logs` table
 
 ## Database tables
 
