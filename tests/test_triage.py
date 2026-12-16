@@ -2,7 +2,8 @@
 
 import pytest
 
-from src.triage import build_user_message, check_answer, check_evidence, check_runbooks, load_prompt
+from src.triage import (build_user_message, check_answer, check_evidence, check_fix_steps,
+                        check_runbooks, load_prompt)
 
 
 def test_prompt_v1_has_the_rules_and_output_format():
@@ -28,9 +29,9 @@ def test_user_message_says_when_there_are_no_logs():
 
 def test_check_answer_accepts_and_normalises():
     out = check_answer({"severity": "p2", "category": " Database ", "reasoning": "pool full",
-                        "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": []})
+                        "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": []})
     assert out == {"severity": "P2", "category": "database", "reasoning": "pool full",
-                   "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": []}
+                   "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": []}
 
 
 @pytest.mark.parametrize("bad", [
@@ -109,7 +110,9 @@ def test_triage_end_to_end_with_a_fake_model(conn, monkeypatch):
 
     answer = {"severity": "P1", "category": "database", "reasoning": "r", "root_cause": "Pool full.",
               "evidence": [{"log": 1, "line": 3, "quote": "FATAL:  sorry, too many clients already"}],
-              "runbook_ids": ["RB-DB-CONNECTIONS", "RB-MADE-UP"]}
+              "runbook_ids": ["RB-DB-CONNECTIONS", "RB-MADE-UP"],
+              "fix_steps": [{"action": "Run SHOW POOLS; and check cl_waiting", "runbook": "RB-DB-CONNECTIONS", "risk": "safe"},
+                            {"action": "Terminate idle-in-transaction sessions", "runbook": "RB-DB-CONNECTIONS", "risk": "safe"}]}
     fake = LLMResult(text=json.dumps(answer), model="fake/model", latency_s=0.1,
                      prompt_tokens=10, completion_tokens=5, cost_usd=0.0, data=answer)
     monkeypatch.setattr(triage_mod, "chat", lambda *a, **k: fake)
@@ -120,9 +123,32 @@ def test_triage_end_to_end_with_a_fake_model(conn, monkeypatch):
         assert result["evidence_found"] == 1
         assert result["runbook_ids"] == ["RB-DB-CONNECTIONS"]
         assert result["invalid_runbook_ids"] == ["RB-MADE-UP"]
-        saved = conn.execute("SELECT severity, use_rag, runbook_ids FROM triage_runs WHERE id = %s",
-                             (result["run_id"],)).fetchone()
-        assert saved == ("P1", False, ["RB-DB-CONNECTIONS"])
+        assert [s["risk"] for s in result["fix_steps"]] == ["safe", "needs-approval"]
+        saved = conn.execute("SELECT severity, use_rag, runbook_ids, jsonb_array_length(fix_steps) "
+                             "FROM triage_runs WHERE id = %s", (result["run_id"],)).fetchone()
+        assert saved == ("P1", False, ["RB-DB-CONNECTIONS"], 2)
     finally:
         conn.execute("DELETE FROM triage_runs WHERE id = %s", (result.get("run_id"),))
         conn.commit()
+
+
+def test_fix_steps_risk_is_never_lowered():
+    steps = check_fix_steps([
+        {"action": "Check pg_stat_activity for idle sessions", "runbook": "RB-DB-CONNECTIONS", "risk": "safe"},
+        {"action": "Restart the payment-service pods", "runbook": "RB-APP-BAD-DEPLOY", "risk": "safe"},
+        {"action": "Look at the deploy log", "runbook": "RB-APP-BAD-DEPLOY", "risk": "needs-approval"},
+        {"action": "Unlock r.sharma in AD", "runbook": None, "risk": "maybe"},
+    ], picked=["RB-DB-CONNECTIONS"])
+    assert [s["risk"] for s in steps] == ["safe", "needs-approval", "needs-approval", "needs-approval"]
+    assert [s["risk_raised"] for s in steps] == [False, True, False, False]
+
+
+def test_fix_steps_track_where_they_come_from():
+    steps = check_fix_steps([
+        {"action": "Check DNS upstreams", "runbook": "rb-net-dns", "risk": "safe"},
+        {"action": "Check the VPN tunnel", "runbook": "RB-NET-VPN", "risk": "safe"},
+        {"action": "Ask the user to try again", "runbook": "null", "risk": "safe"},
+        {"action": "   ", "runbook": "RB-NET-DNS", "risk": "safe"},          # empty: dropped
+    ], picked=["RB-NET-DNS"])
+    assert [(s["runbook"], s["from_picked"]) for s in steps] == [
+        ("RB-NET-DNS", True), ("RB-NET-VPN", False), (None, False)]

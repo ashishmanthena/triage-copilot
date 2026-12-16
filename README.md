@@ -60,10 +60,16 @@ With RAG (the default) the model also gets the top 5 runbooks from the pgvector 
 and picks 1 to 3. With `--no-rag` it gets only the 22 runbook IDs and titles. Picks it was not
 shown are dropped and saved as `invalid_runbook_ids`; what search offered is saved as `retrieved_ids`.
 
+Finally the model writes 3 to 6 fix steps (check first, then fix), each tagged with the runbook
+it comes from and a risk: `safe` (only looks) or `needs-approval` (changes something). The code
+never trusts the model's own risk label: a "safe" step whose action restarts, kills, rolls back,
+unlocks, deletes (and so on) is raised to `needs-approval`. Risk is only ever raised, never lowered.
+`run_copilot(incident_id)` in `src/triage.py` returns all four parts in one call.
+
 ### Tests
 
 ```bash
-python -m pytest                   # 42 tests, ~10 s
+python -m pytest                   # 44 tests, ~10 s
 ```
 
 `tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
@@ -140,6 +146,9 @@ Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
       `--no-rag` baseline). Search has the golden runbook in its top 5 for 45/50 incidents.
       Sample of 10: model's first pick golden 10/10 (search alone 9/10), 0 invented IDs;
       ~5,600 input tokens and ~25 s per incident. Token limit raised to 8,000 for reasoning models
+- [x] Week 3 Day 14: fix steps with risk tags and `run_copilot()`. Sample of 10: 45 steps
+      (23 safe, 22 need approval), 0 from a runbook the model did not pick, 0% hallucination;
+      ~40 s per incident, longest answer 7,058 tokens. Human review of fix steps: pending (Day 15)
 
 ## How retrieval works
 

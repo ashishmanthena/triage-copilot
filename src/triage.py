@@ -109,7 +109,48 @@ def check_answer(data) -> dict:
             "reasoning": str(data.get("reasoning", "")).strip(),
             "root_cause": str(data.get("root_cause", "")).strip(),
             "evidence": evidence,
-            "runbook_ids": data.get("runbook_ids") or []}
+            "runbook_ids": data.get("runbook_ids") or [],
+            "fix_steps": data.get("fix_steps") or []}
+
+
+# Words that mean a step changes something. If the model calls such a step "safe",
+# we overrule it: a human must approve anything that could break things.
+RISKY_WORDS = re.compile(
+    r"\b(restart|reboot|kill|terminate|pg_terminate_backend|stop|delete|drop|truncate|remove|rm|"
+    r"rollback|roll back|revert|deploy|redeploy|scale|unlock|reset|rotate|change|update|edit|set|"
+    r"alter|grant|revoke|block|ban|disable|enable|failover|promote|restore|apply|install|replace|"
+    r"raise|increase|decrease|flush|purge|clear)\b", re.IGNORECASE)
+MAX_STEPS = 6
+
+
+def check_fix_steps(steps, picked: list[str]) -> list[dict]:
+    """Clean up the model's fix steps and make the risk labels trustworthy.
+
+    Each step comes back as {action, runbook, risk, from_picked, risk_raised}:
+      from_picked  - the step cites a runbook the model picked (False = from nowhere)
+      risk_raised  - the model said "safe" but the action changes something, so we
+                     changed it to "needs-approval" (we never lower a risk)
+    """
+    if not isinstance(steps, list):
+        steps = [steps]
+    checked = []
+    for step in steps:
+        if not isinstance(step, dict):
+            step = {"action": step}
+        action = str(step.get("action") or "").strip()
+        if not action:
+            continue
+        runbook = step.get("runbook")
+        runbook = str(runbook).strip().upper() if runbook not in (None, "", "null") else None
+        risk = str(step.get("risk") or "").strip().lower()
+        risk_raised = False
+        if risk not in ("safe", "needs-approval"):
+            risk = "needs-approval"            # unknown label: assume the worst
+        elif risk == "safe" and RISKY_WORDS.search(action):
+            risk, risk_raised = "needs-approval", True
+        checked.append({"action": action, "runbook": runbook, "risk": risk,
+                        "from_picked": runbook in picked, "risk_raised": risk_raised})
+    return checked[:MAX_STEPS]
 
 
 def check_runbooks(picked, allowed: list[str]) -> tuple[list[str], list[str]]:
@@ -193,7 +234,7 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
               "severity": None, "category": None, "reasoning": "", "root_cause": "",
               "evidence": [], "evidence_found": None, "evidence_total": None, "error": None,
               "use_rag": use_rag, "retrieved_ids": offered if use_rag else [],
-              "runbook_ids": [], "invalid_runbook_ids": [],
+              "runbook_ids": [], "invalid_runbook_ids": [], "fix_steps": [],
               "raw_output": None, "prompt_tokens": None, "completion_tokens": None,
               "cost_usd": None, "latency_s": None}
     try:
@@ -206,6 +247,7 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
         result["evidence_total"] = len(result["evidence"])
         result["evidence_found"] = sum(e["status"] != "not_found" for e in result["evidence"])
         result["runbook_ids"], result["invalid_runbook_ids"] = check_runbooks(result["runbook_ids"], offered)
+        result["fix_steps"] = check_fix_steps(result["fix_steps"], result["runbook_ids"])
     except Exception as e:  # keep going: a failed answer is data too
         result["error"] = f"{type(e).__name__}: {e}"[:500]
 
@@ -214,9 +256,9 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
             """
             INSERT INTO triage_runs (incident_id, model, prompt_version, use_rag, severity, category,
                                      reasoning, root_cause, evidence, evidence_found, evidence_total,
-                                     runbook_ids, retrieved_ids, invalid_runbook_ids,
+                                     runbook_ids, retrieved_ids, invalid_runbook_ids, fix_steps,
                                      raw_output, prompt_tokens, completion_tokens, cost_usd, latency_s)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
             (incident_id, result["model"], prompt_version, use_rag, result["severity"], result["category"],
@@ -224,10 +266,35 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
              json.dumps(result["evidence"]) if result["error"] is None else None,
              result["evidence_found"], result["evidence_total"],
              result["runbook_ids"], result["retrieved_ids"], result["invalid_runbook_ids"],
+             json.dumps(result["fix_steps"]) if result["error"] is None else None,
              result["raw_output"] if result["error"] is None else f"ERROR {result['error']}\n{result['raw_output'] or ''}",
              result["prompt_tokens"], result["completion_tokens"], result["cost_usd"], result["latency_s"]),
         ).fetchone()[0]
     return result
+
+
+def run_copilot(incident_id: str, model: str | None = None, use_rag: bool = True) -> dict:
+    """The whole copilot in one call: triage, diagnosis, runbooks and fix steps.
+
+    Runs (and saves) a triage, then groups the answer into the four parts an
+    engineer reviews. The API and UI (Week 4) call this.
+    """
+    r = triage(incident_id, model=model, use_rag=use_rag)
+    return {
+        "incident_id": incident_id,
+        "run_id": r["run_id"],
+        "ok": r["error"] is None,
+        "error": r["error"],
+        "triage": {"severity": r["severity"], "category": r["category"], "reasoning": r["reasoning"]},
+        "diagnosis": {"root_cause": r["root_cause"], "evidence": r["evidence"],
+                      "evidence_found": r["evidence_found"], "evidence_total": r["evidence_total"]},
+        "runbooks": {"picked": r["runbook_ids"], "retrieved": r["retrieved_ids"],
+                     "invalid": r["invalid_runbook_ids"]},
+        "fix_steps": r["fix_steps"],
+        "meta": {"model": r["model"], "prompt_version": r["prompt_version"], "use_rag": use_rag,
+                 "prompt_tokens": r["prompt_tokens"], "completion_tokens": r["completion_tokens"],
+                 "cost_usd": r["cost_usd"], "latency_s": r["latency_s"]},
+    }
 
 
 def _print(r: dict) -> None:
@@ -247,6 +314,13 @@ def _print(r: dict) -> None:
         print(f"           search:   {', '.join(r['retrieved_ids'])}")
     print(f"           picked:   {', '.join(r['runbook_ids']) or '(none)'}"
           + (f"   INVALID: {', '.join(r['invalid_runbook_ids'])}" if r["invalid_runbook_ids"] else ""))
+    for n, step in enumerate(r["fix_steps"], start=1):
+        flag = "APPROVE" if step["risk"] == "needs-approval" else "safe"
+        note = " (raised from safe)" if step["risk_raised"] else ""
+        src = step["runbook"] or "no runbook"
+        if step["runbook"] and not step["from_picked"]:
+            src += ", not picked"
+        print(f"           {n}. [{flag:>7}] {step['action'][:95]}  <{src}>{note}")
 
 
 if __name__ == "__main__":

@@ -53,6 +53,23 @@ can be wrong, so read them against the ticket and logs yourself. Pick 1 to 3 run
 engineer should open for THIS root cause, best first. Use only IDs from that part, copied
 exactly. Skip a runbook that matches the symptom but not the cause.
 
+## Fix steps
+
+Write 3 to 6 steps an engineer should take, in order: first confirm the cause (a check),
+then fix it. Base them on the "Check" and "Fix" sections of the runbooks you picked, and
+make them specific to THIS incident: use the real host, service, user or value from the
+ticket and logs instead of placeholders like <service>. Do not repeat a runbook step
+that does not apply here.
+
+For each step give:
+- "action": one sentence, an instruction an engineer can follow (a command is fine)
+- "runbook": the ID of the picked runbook it comes from, or null if it is not from one
+- "risk": "safe" if it only reads or looks (logs, status, queries that change nothing);
+  "needs-approval" if it changes anything (restart, kill, config change, deploy,
+  rollback, unlock, password reset, firewall rule)
+
+You only suggest these steps; a human approves and runs them.
+
 ## Output
 
 Reply with ONLY a JSON object, no other text:
@@ -65,5 +82,8 @@ Reply with ONLY a JSON object, no other text:
   "evidence": [
     {"log": 1, "line": 3, "quote": "exact text of line L3 from log 1"}
   ],
-  "runbook_ids": ["RB-...", "RB-..."]
+  "runbook_ids": ["RB-...", "RB-..."],
+  "fix_steps": [
+    {"action": "what to do", "runbook": "RB-...", "risk": "safe" | "needs-approval"}
+  ]
 }
