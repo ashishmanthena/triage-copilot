@@ -110,3 +110,9 @@ CREATE TABLE IF NOT EXISTS eval_runs (
 CREATE INDEX IF NOT EXISTS logs_incident_idx ON logs (incident_id);
 CREATE INDEX IF NOT EXISTS triage_runs_incident_idx ON triage_runs (incident_id);
 CREATE INDEX IF NOT EXISTS approvals_run_idx ON approvals (triage_run_id);
+
+-- Added later: the model's short "why this severity" note, kept apart from root_cause,
+-- and how many cited log lines were real (the hallucination check).
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS reasoning text;
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS evidence_found integer;
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS evidence_total integer;

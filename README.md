@@ -51,10 +51,14 @@ python -m src.triage --batch --model nvidia/nemotron-3.5-super-vl:free   # fixed
 Prompts are versioned files in `prompts/<version>/`. Every answer, valid or not, is saved to
 `triage_runs` with its model, prompt version, tokens, cost and latency.
 
+The model also writes a root cause and cites log lines as `{log, line, quote}`. Each quote is
+checked against the real log: `exact` (right line), `misplaced` (real line, wrong number) or
+`not_found` (invented or reworded, counted as a hallucination).
+
 ### Tests
 
 ```bash
-python -m pytest                   # 31 tests, ~10 s
+python -m pytest                   # 38 tests, ~10 s
 ```
 
 `tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
@@ -124,6 +128,9 @@ Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
 - [x] Week 3 Day 11: triage prompt v1 (severity + category, `prompts/v1/`), `src/triage.py`.
       First sample of 10 with Nemotron (free): 10/10 valid JSON, category 9/10, severity
       6/10 (3 of the 4 misses are one level off), ~11 s per incident
+- [x] Week 3 Day 12: root cause + cited log lines, with a hallucination check on every quote.
+      Same sample: 36/36 cited lines found in the logs (0% hallucination), 28 of 34 golden
+      evidence lines cited; ~27 s per incident
 
 ## How retrieval works
 

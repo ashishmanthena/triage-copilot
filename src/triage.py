@@ -12,6 +12,8 @@ version, tokens, cost and latency, so Week 5 can compare models fairly.
 from __future__ import annotations
 
 import argparse
+import json
+import re
 import time
 from pathlib import Path
 
@@ -70,8 +72,64 @@ def check_answer(data) -> dict:
         raise ValueError(f"invalid severity {data.get('severity')!r}")
     if category not in CATEGORIES:
         raise ValueError(f"invalid category {data.get('category')!r}")
+    evidence = data.get("evidence") or []
+    if not isinstance(evidence, list):
+        raise ValueError("evidence must be a list")
     return {"severity": severity, "category": category,
-            "reasoning": str(data.get("reasoning", "")).strip()}
+            "reasoning": str(data.get("reasoning", "")).strip(),
+            "root_cause": str(data.get("root_cause", "")).strip(),
+            "evidence": evidence}
+
+
+MIN_QUOTE_CHARS = 20   # a quote like "ERROR" proves nothing; it must be a real piece of a line
+
+
+def _norm(text: str) -> str:
+    """Compare text loosely on spacing only: collapse runs of whitespace."""
+    return re.sub(r"\s+", " ", str(text)).strip()
+
+
+def _is_quote_of(quote: str, line: str) -> bool:
+    q, l = _norm(quote), _norm(line)
+    if not q or not l:
+        return False
+    return q == l or (len(q) >= MIN_QUOTE_CHARS and q in l)
+
+
+def check_evidence(evidence: list, logs: list[dict]) -> list[dict]:
+    """The hallucination check. For every cited line, look it up in the real logs.
+
+    status:
+      exact      - the quote is on the line the model pointed at
+      misplaced  - the quote is real, but on a different line or log (a pointing slip)
+      not_found  - the quote is not in any log: invented or reworded (a hallucination)
+    """
+    log_lines = [log["content"].split("\n") for log in logs]
+    checked = []
+    for item in evidence:
+        item = item if isinstance(item, dict) else {"quote": item}
+        quote = re.sub(r"^\s*L\d+:\s*", "", str(item.get("quote", "")))  # drop a copied "L3: " prefix
+        try:
+            log_no, line_no = int(item.get("log")), int(item.get("line"))
+        except (TypeError, ValueError):
+            log_no = line_no = None
+        status, found = "not_found", None
+        if (log_no and line_no and 1 <= log_no <= len(log_lines)
+                and 1 <= line_no <= len(log_lines[log_no - 1])
+                and _is_quote_of(quote, log_lines[log_no - 1][line_no - 1])):
+            status, found = "exact", (log_no, line_no)
+        else:
+            for li, lines in enumerate(log_lines, start=1):
+                for ni, line in enumerate(lines, start=1):
+                    if _is_quote_of(quote, line):
+                        status, found = "misplaced", (li, ni)
+                        break
+                if found:
+                    break
+        full_line = log_lines[found[0] - 1][found[1] - 1] if found else None
+        checked.append({"log": log_no, "line": line_no, "quote": quote,
+                        "status": status, "found_at": found, "full_line": full_line})
+    return checked
 
 
 def triage(incident_id: str, model: str | None = None, prompt_version: str = PROMPT_VERSION) -> dict:
@@ -83,7 +141,8 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
         {"role": "user", "content": build_user_message(incident)},
     ]
     result = {"incident_id": incident_id, "model": model, "prompt_version": prompt_version,
-              "severity": None, "category": None, "reasoning": "", "error": None,
+              "severity": None, "category": None, "reasoning": "", "root_cause": "",
+              "evidence": [], "evidence_found": None, "evidence_total": None, "error": None,
               "raw_output": None, "prompt_tokens": None, "completion_tokens": None,
               "cost_usd": None, "latency_s": None}
     try:
@@ -92,6 +151,9 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
                       prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
                       cost_usd=reply.cost_usd)
         result.update(check_answer(reply.data))
+        result["evidence"] = check_evidence(result["evidence"], incident["logs"])
+        result["evidence_total"] = len(result["evidence"])
+        result["evidence_found"] = sum(e["status"] != "not_found" for e in result["evidence"])
     except Exception as e:  # keep going: a failed answer is data too
         result["error"] = f"{type(e).__name__}: {e}"[:500]
 
@@ -99,13 +161,15 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
         result["run_id"] = conn.execute(
             """
             INSERT INTO triage_runs (incident_id, model, prompt_version, use_rag, severity, category,
-                                     root_cause, raw_output, prompt_tokens, completion_tokens,
-                                     cost_usd, latency_s)
-            VALUES (%s, %s, %s, false, %s, %s, %s, %s, %s, %s, %s, %s)
+                                     reasoning, root_cause, evidence, evidence_found, evidence_total,
+                                     raw_output, prompt_tokens, completion_tokens, cost_usd, latency_s)
+            VALUES (%s, %s, %s, false, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
             (incident_id, result["model"], prompt_version, result["severity"], result["category"],
-             result["reasoning"] or None,
+             result["reasoning"] or None, result["root_cause"] or None,
+             json.dumps(result["evidence"]) if result["error"] is None else None,
+             result["evidence_found"], result["evidence_total"],
              result["raw_output"] if result["error"] is None else f"ERROR {result['error']}\n{result['raw_output'] or ''}",
              result["prompt_tokens"], result["completion_tokens"], result["cost_usd"], result["latency_s"]),
         ).fetchone()[0]
@@ -119,7 +183,12 @@ def _print(r: dict) -> None:
     cost = "free" if not r["cost_usd"] else f"${r['cost_usd']:.5f}"
     print(f"  {r['incident_id']}  {r['severity']}  {r['category']:<12} "
           f"{r['latency_s']:>5.1f}s  {r['prompt_tokens']:>5}+{r['completion_tokens']:<4} tok  {cost}")
-    print(f"           {r['reasoning'][:110]}")
+    print(f"           cause: {r['root_cause'][:110]}")
+    marks = {"exact": "ok", "misplaced": "moved", "not_found": "NOT IN LOG"}
+    for e in r["evidence"]:
+        print(f"           [{marks[e['status']]:>10}] log {e['log']} L{e['line']}: {e['quote'][:80]}")
+    if r["evidence_total"]:
+        print(f"           evidence: {r['evidence_found']}/{r['evidence_total']} lines found in the logs")
 
 
 if __name__ == "__main__":
@@ -142,5 +211,10 @@ if __name__ == "__main__":
         _print(results[-1])
     ok = [r for r in results if not r["error"]]
     print(f"\n{len(ok)}/{len(results)} valid answers saved to triage_runs.")
+    total = sum(r["evidence_total"] or 0 for r in ok)
+    if total:
+        found = sum(r["evidence_found"] for r in ok)
+        print(f"Cited lines found in the logs: {found}/{total} "
+              f"(hallucination rate {100 * (total - found) / total:.0f}%)")
     if ok and any(r["cost_usd"] for r in ok):
         print(f"Total cost: ${sum(r['cost_usd'] or 0 for r in ok):.5f}")

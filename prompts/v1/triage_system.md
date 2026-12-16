@@ -31,6 +31,20 @@ writer sounds.
 An error on a checkout page caused by the database is "database". When the ticket has
 logs, trust the logs over the customer's guess.
 
+## Root cause
+
+In one or two sentences, say what failed and why, as specific as the logs allow
+(name the component, the error and the trigger). If there are no logs, give your
+best guess from the ticket and start it with "Likely:".
+
+## Evidence
+
+Each log line is numbered L1, L2, ... inside its log. Cite the 1 to 5 lines that best
+prove the root cause; skip normal lines and noise. For each one give the log number,
+the line number, and the line's text copied exactly. Never invent, merge or reword
+lines: an engineer will check every quote against the log. If there are no logs,
+return an empty list.
+
 ## Output
 
 Reply with ONLY a JSON object, no other text:
@@ -38,5 +52,9 @@ Reply with ONLY a JSON object, no other text:
 {
   "severity": "P1" | "P2" | "P3" | "P4",
   "category": "network" | "database" | "application" | "access" | "other",
-  "reasoning": "one or two sentences: who is affected, and what the cause most likely is"
+  "reasoning": "one or two sentences: who is affected and why this severity",
+  "root_cause": "one or two sentences: what failed and why",
+  "evidence": [
+    {"log": 1, "line": 3, "quote": "exact text of line L3 from log 1"}
+  ]
 }
