@@ -120,3 +120,8 @@ ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS evidence_total integer;
 -- Added later: what the search offered (RAG) and any runbook IDs the model made up.
 ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS retrieved_ids text[];
 ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS invalid_runbook_ids text[];
+
+-- Added later: a name for one full run (e.g. v1-nemotron-rag), so it can be resumed and
+-- evaluated as one set.
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS run_label text;
+CREATE INDEX IF NOT EXISTS triage_runs_label_idx ON triage_runs (run_label);

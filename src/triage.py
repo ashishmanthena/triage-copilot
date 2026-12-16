@@ -5,6 +5,7 @@ src/triage.py - ask a model to triage one incident, check its answer, save it.
   python -m src.triage OWN-004 --model X       ...with a specific OpenRouter model
   python -m src.triage --batch                 the 10-incident sample (5 own + 5 public)
   python -m src.triage --batch --no-rag        ...giving only the runbook list, no retrieval
+  python -m src.triage --all --label NAME      all 50; run it again with the same label to resume
 
 Every answer, good or bad, is saved to `triage_runs` with the model, prompt
 version, tokens, cost and latency, so Week 5 can compare models fairly.
@@ -220,7 +221,7 @@ def check_evidence(evidence: list, logs: list[dict]) -> list[dict]:
 
 
 def triage(incident_id: str, model: str | None = None, prompt_version: str = PROMPT_VERSION,
-           use_rag: bool = True) -> dict:
+           use_rag: bool = True, run_label: str | None = None) -> dict:
     """Triage one incident and save the run. Returns the saved result."""
     model = model or DEFAULT_MODEL
     incident = load_incident(incident_id)
@@ -254,14 +255,14 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
     with connect() as conn:
         result["run_id"] = conn.execute(
             """
-            INSERT INTO triage_runs (incident_id, model, prompt_version, use_rag, severity, category,
+            INSERT INTO triage_runs (run_label, incident_id, model, prompt_version, use_rag, severity, category,
                                      reasoning, root_cause, evidence, evidence_found, evidence_total,
                                      runbook_ids, retrieved_ids, invalid_runbook_ids, fix_steps,
                                      raw_output, prompt_tokens, completion_tokens, cost_usd, latency_s)
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
-            (incident_id, result["model"], prompt_version, use_rag, result["severity"], result["category"],
+            (run_label, incident_id, result["model"], prompt_version, use_rag, result["severity"], result["category"],
              result["reasoning"] or None, result["root_cause"] or None,
              json.dumps(result["evidence"]) if result["error"] is None else None,
              result["evidence_found"], result["evidence_total"],
@@ -323,26 +324,62 @@ def _print(r: dict) -> None:
         print(f"           {n}. [{flag:>7}] {step['action'][:95]}  <{src}>{note}")
 
 
+def all_incident_ids() -> list[str]:
+    with connect() as conn:
+        return [r[0] for r in conn.execute("SELECT id FROM incidents ORDER BY id").fetchall()]
+
+
+def done_in_label(run_label: str) -> set[str]:
+    """Incidents that already have a valid answer under this label (so a rerun can skip them)."""
+    with connect() as conn:
+        rows = conn.execute("SELECT DISTINCT incident_id FROM triage_runs "
+                            "WHERE run_label = %s AND severity IS NOT NULL", (run_label,)).fetchall()
+    return {r[0] for r in rows}
+
+
+STOP_AFTER_FAILURES = 3   # in a row: usually a rate limit or an outage, so stop and resume later
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Triage incidents with an LLM.")
     parser.add_argument("incident_ids", nargs="*", help="e.g. OWN-004 PUB-009")
     parser.add_argument("--batch", action="store_true", help="run the 10-incident sample")
+    parser.add_argument("--all", action="store_true", help="run all incidents (use with --label)")
+    parser.add_argument("--label", default=None,
+                        help="name for this run, e.g. v1-nemotron-rag; rerunning a label skips finished incidents")
     parser.add_argument("--model", default=None, help=f"OpenRouter model id (default {DEFAULT_MODEL})")
     parser.add_argument("--no-rag", action="store_true", help="give only the runbook list, no search")
     parser.add_argument("--pause", type=float, default=3.0, help="seconds between calls (free-tier limits)")
     args = parser.parse_args()
 
-    ids = SAMPLE if args.batch else args.incident_ids
+    ids = all_incident_ids() if args.all else SAMPLE if args.batch else args.incident_ids
     if not ids:
-        parser.error("give incident ids, or --batch")
+        parser.error("give incident ids, --batch or --all")
+    if args.all and not args.label:
+        parser.error("--all needs --label, so the run can be resumed and evaluated as one set")
+    if args.label:
+        done = done_in_label(args.label)
+        if done:
+            print(f"Label {args.label!r}: {len(done)} already done, skipping them.")
+        ids = [i for i in ids if i not in done]
+        if not ids:
+            print("Nothing left to run.")
+            raise SystemExit(0)
     print(f"Model: {args.model or DEFAULT_MODEL}   prompt: {PROMPT_VERSION}   "
           f"runbooks: {'list only (no RAG)' if args.no_rag else f'top {RAG_K} from search (RAG)'}\n")
-    results = []
+    results, failures_in_a_row = [], 0
     for n, incident_id in enumerate(ids):
         if n:
             time.sleep(args.pause)
-        results.append(triage(incident_id, model=args.model, use_rag=not args.no_rag))
+        print(f"[{n + 1}/{len(ids)}]", end="")
+        results.append(triage(incident_id, model=args.model, use_rag=not args.no_rag,
+                              run_label=args.label))
         _print(results[-1])
+        failures_in_a_row = failures_in_a_row + 1 if results[-1]["error"] else 0
+        if failures_in_a_row >= STOP_AFTER_FAILURES:
+            print(f"\nStopped: {STOP_AFTER_FAILURES} failures in a row (rate limit or outage?). "
+                  "Wait a few minutes, then run the same command again to resume.")
+            break
     ok = [r for r in results if not r["error"]]
     print(f"\n{len(ok)}/{len(results)} valid answers saved to triage_runs.")
     total = sum(r["evidence_total"] or 0 for r in ok)
@@ -352,3 +389,7 @@ if __name__ == "__main__":
               f"(hallucination rate {100 * (total - found) / total:.0f}%)")
     if ok and any(r["cost_usd"] for r in ok):
         print(f"Total cost: ${sum(r['cost_usd'] or 0 for r in ok):.5f}")
+    if args.label:
+        left = len(set(all_incident_ids() if args.all else ids) - done_in_label(args.label))
+        print(f"Label {args.label!r}: {left} incident(s) still without a valid answer."
+              + ("  Run the same command again to retry them." if left else "  Complete."))
