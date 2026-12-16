@@ -45,6 +45,14 @@ the line number, and the line's text copied exactly. Never invent, merge or rewo
 lines: an engineer will check every quote against the log. If there are no logs,
 return an empty list.
 
+## Runbooks
+
+After the ticket you get a "Runbooks" part: either the full text of a few runbooks that a
+search picked as possibly relevant, or just a list of runbook IDs and titles. The search
+can be wrong, so read them against the ticket and logs yourself. Pick 1 to 3 runbooks an
+engineer should open for THIS root cause, best first. Use only IDs from that part, copied
+exactly. Skip a runbook that matches the symptom but not the cause.
+
 ## Output
 
 Reply with ONLY a JSON object, no other text:
@@ -56,5 +64,6 @@ Reply with ONLY a JSON object, no other text:
   "root_cause": "one or two sentences: what failed and why",
   "evidence": [
     {"log": 1, "line": 3, "quote": "exact text of line L3 from log 1"}
-  ]
+  ],
+  "runbook_ids": ["RB-...", "RB-..."]
 }

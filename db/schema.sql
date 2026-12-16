@@ -116,3 +116,7 @@ CREATE INDEX IF NOT EXISTS approvals_run_idx ON approvals (triage_run_id);
 ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS reasoning text;
 ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS evidence_found integer;
 ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS evidence_total integer;
+
+-- Added later: what the search offered (RAG) and any runbook IDs the model made up.
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS retrieved_ids text[];
+ALTER TABLE triage_runs ADD COLUMN IF NOT EXISTS invalid_runbook_ids text[];

@@ -2,7 +2,7 @@
 
 import pytest
 
-from src.triage import build_user_message, check_answer, check_evidence, load_prompt
+from src.triage import build_user_message, check_answer, check_evidence, check_runbooks, load_prompt
 
 
 def test_prompt_v1_has_the_rules_and_output_format():
@@ -28,9 +28,9 @@ def test_user_message_says_when_there_are_no_logs():
 
 def test_check_answer_accepts_and_normalises():
     out = check_answer({"severity": "p2", "category": " Database ", "reasoning": "pool full",
-                        "root_cause": "Pool exhausted.", "evidence": []})
+                        "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": []})
     assert out == {"severity": "P2", "category": "database", "reasoning": "pool full",
-                   "root_cause": "Pool exhausted.", "evidence": []}
+                   "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": []}
 
 
 @pytest.mark.parametrize("bad", [
@@ -77,3 +77,52 @@ def test_evidence_real_line_with_wrong_number_is_misplaced():
 ])
 def test_evidence_not_in_the_log_is_a_hallucination(item):
     assert statuses([item]) == ["not_found"]
+
+
+INCIDENT = {"id": "X-3", "subject": "s", "body": "b", "logs": []}
+
+
+def test_user_message_includes_full_runbooks_with_rag():
+    msg = build_user_message(INCIDENT, [{"runbook_id": "RB-DB-CONNECTIONS", "title": "DB limit",
+                                         "content": "# DB limit\n## Fix\nRaise the pool."}])
+    assert "=== RB-DB-CONNECTIONS ===" in msg and "Raise the pool." in msg
+
+
+def test_user_message_lists_runbooks_without_rag():
+    msg = build_user_message(INCIDENT, [{"runbook_id": "RB-NET-DNS", "title": "DNS failures", "content": None}])
+    assert "RB-NET-DNS: DNS failures" in msg and "===" not in msg
+
+
+def test_check_runbooks_keeps_only_offered_ids():
+    valid, invalid = check_runbooks(["rb-net-dns", "RB-NET-DNS", "RB-MADE-UP", "RB-NET-VPN", "RB-NET-TLS", "RB-NET-PROXY"],
+                                    ["RB-NET-DNS", "RB-NET-VPN", "RB-NET-TLS", "RB-NET-PROXY"])
+    assert valid == ["RB-NET-DNS", "RB-NET-VPN", "RB-NET-TLS"]   # normalised, no repeats, max 3
+    assert invalid == ["RB-MADE-UP"]
+
+
+@pytest.mark.db
+def test_triage_end_to_end_with_a_fake_model(conn, monkeypatch):
+    """Runs the whole triage() path (load, message, checks, save) without calling a real model."""
+    import json
+    import src.triage as triage_mod
+    from src.llm import LLMResult
+
+    answer = {"severity": "P1", "category": "database", "reasoning": "r", "root_cause": "Pool full.",
+              "evidence": [{"log": 1, "line": 3, "quote": "FATAL:  sorry, too many clients already"}],
+              "runbook_ids": ["RB-DB-CONNECTIONS", "RB-MADE-UP"]}
+    fake = LLMResult(text=json.dumps(answer), model="fake/model", latency_s=0.1,
+                     prompt_tokens=10, completion_tokens=5, cost_usd=0.0, data=answer)
+    monkeypatch.setattr(triage_mod, "chat", lambda *a, **k: fake)
+
+    result = triage_mod.triage("OWN-004", model="fake/model", use_rag=False)
+    try:
+        assert result["error"] is None
+        assert result["evidence_found"] == 1
+        assert result["runbook_ids"] == ["RB-DB-CONNECTIONS"]
+        assert result["invalid_runbook_ids"] == ["RB-MADE-UP"]
+        saved = conn.execute("SELECT severity, use_rag, runbook_ids FROM triage_runs WHERE id = %s",
+                             (result["run_id"],)).fetchone()
+        assert saved == ("P1", False, ["RB-DB-CONNECTIONS"])
+    finally:
+        conn.execute("DELETE FROM triage_runs WHERE id = %s", (result.get("run_id"),))
+        conn.commit()

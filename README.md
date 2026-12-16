@@ -46,6 +46,7 @@ docker compose down                # stop it (data is kept)
 ```bash
 python -m src.triage OWN-004 --model nvidia/nemotron-3.5-super-vl:free   # one incident
 python -m src.triage --batch --model nvidia/nemotron-3.5-super-vl:free   # fixed 10-incident sample
+python -m src.triage --batch --no-rag --model ...                         # runbook list only, no search
 ```
 
 Prompts are versioned files in `prompts/<version>/`. Every answer, valid or not, is saved to
@@ -55,10 +56,14 @@ The model also writes a root cause and cites log lines as `{log, line, quote}`. 
 checked against the real log: `exact` (right line), `misplaced` (real line, wrong number) or
 `not_found` (invented or reworded, counted as a hallucination).
 
+With RAG (the default) the model also gets the top 5 runbooks from the pgvector search, in full,
+and picks 1 to 3. With `--no-rag` it gets only the 22 runbook IDs and titles. Picks it was not
+shown are dropped and saved as `invalid_runbook_ids`; what search offered is saved as `retrieved_ids`.
+
 ### Tests
 
 ```bash
-python -m pytest                   # 38 tests, ~10 s
+python -m pytest                   # 42 tests, ~10 s
 ```
 
 `tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
@@ -131,6 +136,10 @@ Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
 - [x] Week 3 Day 12: root cause + cited log lines, with a hallucination check on every quote.
       Same sample: 36/36 cited lines found in the logs (0% hallucination), 28 of 34 golden
       evidence lines cited; ~27 s per incident
+- [x] Week 3 Day 13: RAG in the prompt (top 5 runbooks from search, model picks 1 to 3;
+      `--no-rag` baseline). Search has the golden runbook in its top 5 for 45/50 incidents.
+      Sample of 10: model's first pick golden 10/10 (search alone 9/10), 0 invented IDs;
+      ~5,600 input tokens and ~25 s per incident. Token limit raised to 8,000 for reasoning models
 
 ## How retrieval works
 

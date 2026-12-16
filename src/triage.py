@@ -4,6 +4,7 @@ src/triage.py - ask a model to triage one incident, check its answer, save it.
   python -m src.triage OWN-004                 triage one incident (default model)
   python -m src.triage OWN-004 --model X       ...with a specific OpenRouter model
   python -m src.triage --batch                 the 10-incident sample (5 own + 5 public)
+  python -m src.triage --batch --no-rag        ...giving only the runbook list, no retrieval
 
 Every answer, good or bad, is saved to `triage_runs` with the model, prompt
 version, tokens, cost and latency, so Week 5 can compare models fairly.
@@ -22,6 +23,9 @@ from src.llm import DEFAULT_MODEL, chat
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 PROMPT_VERSION = "v1"
+RAG_K = 5          # runbooks shown to the model; the golden runbook is in the top 5 for 45/50
+MAX_TOKENS = 8000  # reasoning models think before answering; 4000 ran out on long incidents
+MAX_PICKS = 3      # runbooks the model may return, the same as the golden labels
 SEVERITIES = {"P1", "P2", "P3", "P4"}
 CATEGORIES = {"network", "database", "application", "access", "other"}
 
@@ -49,8 +53,27 @@ def load_incident(incident_id: str) -> dict:
             "logs": [{"system": s, "content": c} for s, c in logs]}
 
 
-def build_user_message(incident: dict) -> str:
-    """Ticket text, then each log with numbered lines (L1, L2, ...) so they can be cited."""
+def load_runbooks(incident_id: str, use_rag: bool = True, k: int = RAG_K) -> list[dict]:
+    """The runbooks the model may choose from.
+
+    use_rag=True:  the top-k from the pgvector search, with their full text.
+    use_rag=False: all runbooks, ID and title only (the baseline for Week 5).
+    """
+    with connect() as conn:
+        if not use_rag:
+            rows = conn.execute("SELECT id, title FROM runbooks ORDER BY id").fetchall()
+            return [{"runbook_id": i, "title": t, "content": None} for i, t in rows]
+        from src.rag import search_incident  # imported here: loading the embedding model is slow
+        hits = search_incident(incident_id, k=k)
+        text = dict(conn.execute("SELECT id, content FROM runbooks WHERE id = ANY(%s)",
+                                 ([h["runbook_id"] for h in hits],)).fetchall())
+    return [{"runbook_id": h["runbook_id"], "title": h["title"], "content": text[h["runbook_id"]],
+             "similarity": h["similarity"]} for h in hits]
+
+
+def build_user_message(incident: dict, runbooks: list[dict] | None = None) -> str:
+    """Ticket text, each log with numbered lines (L1, L2, ...) so they can be cited,
+    then the runbooks to choose from."""
     body = incident["body"].replace("<br>", "\n").strip()
     parts = [f"Ticket {incident['id']}", f"Subject: {incident['subject']}", f"Body:\n{body}"]
     if not incident["logs"]:
@@ -59,6 +82,13 @@ def build_user_message(incident: dict) -> str:
         lines = log["content"].split("\n")
         numbered = "\n".join(f"L{i}: {line}" for i, line in enumerate(lines, start=1))
         parts.append(f"Log {n} ({log['system']}):\n{numbered}")
+    if runbooks is not None:
+        if runbooks and runbooks[0]["content"]:
+            docs = [f"=== {rb['runbook_id']} ===\n{rb['content'].strip()}" for rb in runbooks]
+            parts.append("Runbooks (found by search, may not all apply):\n\n" + "\n\n".join(docs))
+        else:
+            parts.append("Runbooks (ID: title):\n"
+                         + "\n".join(f"{rb['runbook_id']}: {rb['title']}" for rb in runbooks))
     return "\n\n".join(parts)
 
 
@@ -78,7 +108,23 @@ def check_answer(data) -> dict:
     return {"severity": severity, "category": category,
             "reasoning": str(data.get("reasoning", "")).strip(),
             "root_cause": str(data.get("root_cause", "")).strip(),
-            "evidence": evidence}
+            "evidence": evidence,
+            "runbook_ids": data.get("runbook_ids") or []}
+
+
+def check_runbooks(picked, allowed: list[str]) -> tuple[list[str], list[str]]:
+    """Keep the picks that were offered (in order, no repeats, at most MAX_PICKS).
+    Returns (valid, invalid); an invalid ID is one the model made up or was not shown."""
+    if not isinstance(picked, list):
+        picked = [picked]
+    valid, invalid = [], []
+    for rb in picked:
+        rb = str(rb).strip().upper()
+        if rb in allowed and rb not in valid:
+            valid.append(rb)
+        elif rb not in allowed:
+            invalid.append(rb)
+    return valid[:MAX_PICKS], invalid
 
 
 MIN_QUOTE_CHARS = 20   # a quote like "ERROR" proves nothing; it must be a real piece of a line
@@ -132,21 +178,26 @@ def check_evidence(evidence: list, logs: list[dict]) -> list[dict]:
     return checked
 
 
-def triage(incident_id: str, model: str | None = None, prompt_version: str = PROMPT_VERSION) -> dict:
+def triage(incident_id: str, model: str | None = None, prompt_version: str = PROMPT_VERSION,
+           use_rag: bool = True) -> dict:
     """Triage one incident and save the run. Returns the saved result."""
     model = model or DEFAULT_MODEL
     incident = load_incident(incident_id)
+    runbooks = load_runbooks(incident_id, use_rag=use_rag)
+    offered = [rb["runbook_id"] for rb in runbooks]
     messages = [
         {"role": "system", "content": load_prompt(prompt_version)},
-        {"role": "user", "content": build_user_message(incident)},
+        {"role": "user", "content": build_user_message(incident, runbooks)},
     ]
     result = {"incident_id": incident_id, "model": model, "prompt_version": prompt_version,
               "severity": None, "category": None, "reasoning": "", "root_cause": "",
               "evidence": [], "evidence_found": None, "evidence_total": None, "error": None,
+              "use_rag": use_rag, "retrieved_ids": offered if use_rag else [],
+              "runbook_ids": [], "invalid_runbook_ids": [],
               "raw_output": None, "prompt_tokens": None, "completion_tokens": None,
               "cost_usd": None, "latency_s": None}
     try:
-        reply = chat(messages, model=model, json_mode=True)
+        reply = chat(messages, model=model, json_mode=True, max_tokens=MAX_TOKENS)
         result.update(raw_output=reply.text, model=reply.model, latency_s=reply.latency_s,
                       prompt_tokens=reply.prompt_tokens, completion_tokens=reply.completion_tokens,
                       cost_usd=reply.cost_usd)
@@ -154,6 +205,7 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
         result["evidence"] = check_evidence(result["evidence"], incident["logs"])
         result["evidence_total"] = len(result["evidence"])
         result["evidence_found"] = sum(e["status"] != "not_found" for e in result["evidence"])
+        result["runbook_ids"], result["invalid_runbook_ids"] = check_runbooks(result["runbook_ids"], offered)
     except Exception as e:  # keep going: a failed answer is data too
         result["error"] = f"{type(e).__name__}: {e}"[:500]
 
@@ -162,14 +214,16 @@ def triage(incident_id: str, model: str | None = None, prompt_version: str = PRO
             """
             INSERT INTO triage_runs (incident_id, model, prompt_version, use_rag, severity, category,
                                      reasoning, root_cause, evidence, evidence_found, evidence_total,
+                                     runbook_ids, retrieved_ids, invalid_runbook_ids,
                                      raw_output, prompt_tokens, completion_tokens, cost_usd, latency_s)
-            VALUES (%s, %s, %s, false, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
-            (incident_id, result["model"], prompt_version, result["severity"], result["category"],
+            (incident_id, result["model"], prompt_version, use_rag, result["severity"], result["category"],
              result["reasoning"] or None, result["root_cause"] or None,
              json.dumps(result["evidence"]) if result["error"] is None else None,
              result["evidence_found"], result["evidence_total"],
+             result["runbook_ids"], result["retrieved_ids"], result["invalid_runbook_ids"],
              result["raw_output"] if result["error"] is None else f"ERROR {result['error']}\n{result['raw_output'] or ''}",
              result["prompt_tokens"], result["completion_tokens"], result["cost_usd"], result["latency_s"]),
         ).fetchone()[0]
@@ -189,6 +243,10 @@ def _print(r: dict) -> None:
         print(f"           [{marks[e['status']]:>10}] log {e['log']} L{e['line']}: {e['quote'][:80]}")
     if r["evidence_total"]:
         print(f"           evidence: {r['evidence_found']}/{r['evidence_total']} lines found in the logs")
+    if r["use_rag"]:
+        print(f"           search:   {', '.join(r['retrieved_ids'])}")
+    print(f"           picked:   {', '.join(r['runbook_ids']) or '(none)'}"
+          + (f"   INVALID: {', '.join(r['invalid_runbook_ids'])}" if r["invalid_runbook_ids"] else ""))
 
 
 if __name__ == "__main__":
@@ -196,18 +254,20 @@ if __name__ == "__main__":
     parser.add_argument("incident_ids", nargs="*", help="e.g. OWN-004 PUB-009")
     parser.add_argument("--batch", action="store_true", help="run the 10-incident sample")
     parser.add_argument("--model", default=None, help=f"OpenRouter model id (default {DEFAULT_MODEL})")
+    parser.add_argument("--no-rag", action="store_true", help="give only the runbook list, no search")
     parser.add_argument("--pause", type=float, default=3.0, help="seconds between calls (free-tier limits)")
     args = parser.parse_args()
 
     ids = SAMPLE if args.batch else args.incident_ids
     if not ids:
         parser.error("give incident ids, or --batch")
-    print(f"Model: {args.model or DEFAULT_MODEL}   prompt: {PROMPT_VERSION}\n")
+    print(f"Model: {args.model or DEFAULT_MODEL}   prompt: {PROMPT_VERSION}   "
+          f"runbooks: {'list only (no RAG)' if args.no_rag else f'top {RAG_K} from search (RAG)'}\n")
     results = []
     for n, incident_id in enumerate(ids):
         if n:
             time.sleep(args.pause)
-        results.append(triage(incident_id, model=args.model))
+        results.append(triage(incident_id, model=args.model, use_rag=not args.no_rag))
         _print(results[-1])
     ok = [r for r in results if not r["error"]]
     print(f"\n{len(ok)}/{len(results)} valid answers saved to triage_runs.")
