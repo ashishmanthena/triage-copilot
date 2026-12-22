@@ -27,11 +27,23 @@ def test_user_message_says_when_there_are_no_logs():
     assert "Logs: none attached." in msg
 
 
+STEP = {"action": "Check the pool", "runbook": None, "risk": "safe"}
+
+
 def test_check_answer_accepts_and_normalises():
     out = check_answer({"severity": "p2", "category": " Database ", "reasoning": "pool full",
-                        "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": []})
+                        "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": [STEP]})
     assert out == {"severity": "P2", "category": "database", "reasoning": "pool full",
-                   "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": []}
+                   "root_cause": "Pool exhausted.", "evidence": [], "runbook_ids": [], "fix_steps": [STEP]}
+
+
+@pytest.mark.parametrize("cut_off", [
+    {"root_cause": "The VPN gateway lost carrier ("},      # stopped before the fix steps (seen on OWN-002)
+    {"root_cause": "", "fix_steps": [STEP]},
+])
+def test_check_answer_rejects_a_cut_off_answer(cut_off):
+    with pytest.raises(ValueError, match="incomplete answer"):
+        check_answer({"severity": "P2", "category": "network", **cut_off})
 
 
 @pytest.mark.parametrize("bad", [

@@ -106,6 +106,10 @@ def check_answer(data) -> dict:
     evidence = data.get("evidence") or []
     if not isinstance(evidence, list):
         raise ValueError("evidence must be a list")
+    # A cut-off answer can still be valid JSON, so check that the later parts are there too.
+    missing = [key for key in ("root_cause", "fix_steps") if not data.get(key)]
+    if missing:
+        raise ValueError(f"incomplete answer: no {' or '.join(missing)}")
     return {"severity": severity, "category": category,
             "reasoning": str(data.get("reasoning", "")).strip(),
             "root_cause": str(data.get("root_cause", "")).strip(),
@@ -330,10 +334,11 @@ def all_incident_ids() -> list[str]:
 
 
 def done_in_label(run_label: str) -> set[str]:
-    """Incidents that already have a valid answer under this label (so a rerun can skip them)."""
+    """Incidents that already have a complete answer under this label (so a rerun can skip them)."""
     with connect() as conn:
         rows = conn.execute("SELECT DISTINCT incident_id FROM triage_runs "
-                            "WHERE run_label = %s AND severity IS NOT NULL", (run_label,)).fetchall()
+                            "WHERE run_label = %s AND severity IS NOT NULL "
+                            "AND jsonb_array_length(fix_steps) > 0", (run_label,)).fetchall()
     return {r[0] for r in rows}
 
 

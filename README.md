@@ -23,7 +23,9 @@ python scripts/day1_test.py # should print JSON triage and "PASS"
 
 ### Database (Docker)
 
-Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running.
+Needs [Docker Desktop](https://www.docker.com/products/docker-desktop/) running. The database is on
+port **5433** of your machine, so it can run next to another Postgres on 5432. If you change
+`DATABASE_URL` in `.env`, open a new terminal: an old one may keep the old value.
 
 ```bash
 docker compose up -d               # start Postgres 17 + pgvector
@@ -47,7 +49,11 @@ docker compose down                # stop it (data is kept)
 python -m src.triage OWN-004 --model nvidia/nemotron-3.5-super-vl:free   # one incident
 python -m src.triage --batch --model nvidia/nemotron-3.5-super-vl:free   # fixed 10-incident sample
 python -m src.triage --batch --no-rag --model ...                         # runbook list only, no search
+python -m src.triage --all --label v1-nemotron-rag --model nvidia/nemotron-3.5-super-vl:free   # all 50 (~1 hour)
 ```
+
+A labelled run can be stopped and resumed: the same command skips finished incidents and
+retries failed ones. An answer that is cut off (no root cause or no fix steps) counts as failed.
 
 Prompts are versioned files in `prompts/<version>/`. Every answer, valid or not, is saved to
 `triage_runs` with its model, prompt version, tokens, cost and latency.
@@ -69,7 +75,7 @@ unlocks, deletes (and so on) is raised to `needs-approval`. Risk is only ever ra
 ### Tests
 
 ```bash
-python -m pytest                   # 44 tests, ~10 s
+python -m pytest                   # 48 tests, ~10 s
 ```
 
 `tests/test_data.py` checks the data files and needs nothing else. `tests/test_db.py`
@@ -148,7 +154,12 @@ Use `python -m pytest`, not bare `pytest`, so the `.venv` Python runs the tests.
       ~5,600 input tokens and ~25 s per incident. Token limit raised to 8,000 for reasoning models
 - [x] Week 3 Day 14: fix steps with risk tags and `run_copilot()`. Sample of 10: 45 steps
       (23 safe, 22 need approval), 0 from a runbook the model did not pick, 0% hallucination;
-      ~40 s per incident, longest answer 7,058 tokens. Human review of fix steps: pending (Day 15)
+      ~40 s per incident, longest answer 7,058 tokens. AI-assisted review of 5
+      incidents' fix steps (`docs/fix_step_review.md`): 2 useful, 3 partly, 0 wrong
+- [x] Week 3 Day 15: prompt v1 frozen and run on all 50 incidents with Nemotron (free).
+      Severity 31/50 (49/50 within one level), category 42/50, first runbook pick golden 43/50
+      (search alone 34/50), 109/110 cited lines found in the logs. 46/50 complete answers on
+      the first try, 50/50 after retries; ~80 s per incident, $0. Details in `docs/notes.md`
 
 ## How retrieval works
 

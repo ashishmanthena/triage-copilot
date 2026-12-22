@@ -16,7 +16,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-triage}
     ports:
       # 127.0.0.1 = only your own Mac can connect, not other machines on the wifi.
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data          # keeps data between restarts
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # runs once, on first start

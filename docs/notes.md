@@ -83,13 +83,59 @@ and are only a first look; the real results are the full runs on all 50.
   this raised 2 steps; at least one was a false alarm ("Inspect the recent DNS config
   **change**" only reads). A keyword check errs on the cautious side, which is the right
   side here, but it is crude.
-- **Human review of the fix steps: pending** (`docs/fix_step_review.md`).
+- **AI-assisted review of 5 incidents** (`docs/fix_step_review.md`): 2 useful, 3 partly, 0 wrong;
+  no `safe` step needed approval, one step was over-flagged. Common gaps: confirming recovery,
+  escalating, and checking business impact. Vague tickets do worst (PUB-003, PUB-019).
+  Written with an AI tool, so it is not an independent human evaluation.
+- **Severity disagreement:** the review would hold PUB-003 at P1 until a breach is ruled out;
+  the golden label is P2 (attempted, not confirmed). The label is unchanged.
+
+## Full run: frozen v1, Nemotron (free), RAG, all 50 (2026-12-22, `v1-nemotron-rag`)
+
+| | All 50 | Own (15) | Public (35) | Always guessing the most common |
+|---|---|---|---|---|
+| Severity exact | 31 (62%) | 9 | 22 | 20 (40%) |
+| Severity within one level | 49 (98%) | 15 | 34 | |
+| Category | 42 (84%) | 14 | 28 | 20 (40%) |
+| First runbook pick is golden | 43 (86%) | 15 | 28 | |
+| Search alone, top 1 | 34 (68%) | 15 | 19 | |
+| Cited lines found in the log | 109/110 | 64/65 | 45/45 | |
+
+Macro F1: severity 0.61, category 0.84. On the 40 incidents not used while building the
+prompt: severity 26/40, category 33/40, first pick 33/40.
+
+- **The model is too calm about P1.** It called only 3 of the 10 P1s P1; the other 7 came back
+  P2 (OWN-001, OWN-011, PUB-009, PUB-014, PUB-018, PUB-019, PUB-030). It never called anything
+  P1 that was not. Of the 19 severity misses, 14 are too low and 5 too high. This is the main
+  target for prompt v2.
+- **The one miss of two levels:** PUB-022 (golden P2, model P4).
+- **Category misses** (8) are mostly in tickets without logs (6 of 8). Three are database
+  incidents called "application" (PUB-015, PUB-016, PUB-020).
+- **Reading beats search alone:** the model fixed search's first choice 9 times and never
+  replaced a correct one. In 5 of its 7 misses search never offered the golden runbook, so the
+  model could not pick it (for PUB-008 it rightly picked none). It overlooked it only twice
+  (PUB-002, PUB-016). Better search would help more than a better prompt here.
+- **Logs help:** with logs, category 28/30 and first pick 28/30; without, 14/20 and 15/20.
+  Different tickets, so this is a comparison, not proof.
+- **Honest when there are no logs:** all 20 no-log answers start with "Likely:" and cite nothing.
+- **The one line not found** (OWN-011) is a real log line with the service name dropped, not an
+  invented event. One more was a real line with the wrong number (PUB-004).
+- 231 fix steps (114 `safe`, 117 `needs-approval`); 8 not tied to a picked runbook, mostly
+  "confirm it works again" or "ask for more details".
+- Latency ~80 s on average (median 76, slowest 151); ~5,650 input and ~4,650 output tokens.
+- **Complete answers on the first try: 46/50.** Two ran out of tokens while thinking (PUB-016,
+  PUB-022), one was broken JSON (OWN-010), one was cut off mid-sentence (OWN-002). All four
+  worked on the next try. The table uses the retried answers.
 
 ## Engineering lessons
 
+- **Valid JSON is not a complete answer.** OWN-002 stopped halfway through the root cause but
+  still parsed, so it was saved as valid with no evidence, runbook or fix steps. The checker now
+  rejects answers without a root cause or fix steps, and a test covers it.
+
 - **Reasoning models need room to think.** With a 4,000-token limit, 3 of 10 answers came
   back empty or cut off once runbooks were added; 8,000 fixed it. The longest answer so far
-  used 7,058 tokens, so the limit is adequate but not generous.
+  used 7,620 tokens, and 2 of 50 in the full run still hit the limit.
 - **Failures are data.** Failed answers are saved too (marked `ERROR`), so "how often does a
   model fail to answer" can be measured per model.
 - **A bug that tests did not catch:** a save query had 20 placeholders for 19 values, so
@@ -102,6 +148,7 @@ and are only a first look; the real results are the full runs on all 50.
 
 ## Limitations to state in the report
 
+- The fix-step review was AI-assisted; no independent human engineer has judged the steps.
 - One labeller (the author): no inter-annotator agreement.
 - Only 50 incidents; 15 of them synthetic and easier than real tickets.
 - The 10-incident sample was used while building the prompt, so results on it are not an
@@ -111,6 +158,8 @@ and are only a first look; the real results are the full runs on all 50.
 
 ## Still to do
 
-- [ ] Full run of frozen v1 on all 50 (`--label v1-nemotron-rag`)
-- [ ] Fix-step review by the author
+- [x] Full run of frozen v1 on all 50 (`--label v1-nemotron-rag`)
+- [x] Fix-step review (AI-assisted)
+- [ ] Prompt v2: call P1 when a whole service is down. Ideas from the review: a confidence level, a "does this explain the
+  ticket?" check, and a final step that confirms recovery
 - [ ] Week 5: proper metrics (accuracy, F1, off-by-one severity), 3 models, RAG vs no RAG
